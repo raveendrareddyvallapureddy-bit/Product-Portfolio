@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrainCast Studio | Raveendra Reddy V.</title>
+<meta name="description" content="TrainCast Studio turns screen recordings of a lending app into trainer-style videos for field staff in English, Hindi, Kannada, Marathi, Bengali and Odia, with a person approving the script first.">
+<link rel="canonical" href="https://raveendrareddyvallapureddy-bit.github.io/Product-Portfolio/traincast/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TrainCast Studio | Raveendra Reddy V.">
+<meta property="og:description" content="TrainCast Studio turns screen recordings of a lending app into trainer-style videos for field staff in English, Hindi, Kannada, Marathi, Bengali and Odia, with a person approving the script first.">
+<meta property="og:image" content="https://raveendrareddyvallapureddy-bit.github.io/Product-Portfolio/traincast/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../">Raveendra Reddy V.</a>
+  <nav class="links" aria-label="On this page">
+    <a href="#how">How it works</a><a href="#decisions">Decisions</a><a href="#now">Status</a><a href="../#products">All products</a>
+  </nav>
+</div></header>
+<style>
+.langs{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:22px;font-family:"Noto Sans","Nirmala UI","IBM Plex Sans",sans-serif;font-size:clamp(22px,2.4vw,30px);line-height:1.3}
+.langs span small{display:block;font-family:"IBM Plex Sans",sans-serif;font-size:13px;color:var(--on-muted)}
+.unseen{margin-top:20px;display:grid;gap:10px}
+.unseen p{padding:12px 16px;background:var(--bg);border-left:4px solid var(--rev)}
+.steps li.you{background:light-dark(#eef6f1,#10261d)}
+.steps li.you b{color:var(--go)}
+</style>
+
+<section class="band dark" id="top"><div class="wrap phero">
+  <div>
+    <h1>TrainCast Studio</h1>
+    <p class="lede muted">Turns screen recordings of a lending app into trainer-style videos for field staff, with chapters and captions, in six languages. A person approves the script before anything is translated.</p>
+    <div class="langs" lang="mul">
+      <span lang="en">English<small>English</small></span><span lang="hi">हिन्दी<small>Hindi</small></span><span lang="kn">ಕನ್ನಡ<small>Kannada</small></span><span lang="mr">मराठी<small>Marathi</small></span><span lang="bn">বাংলা<small>Bengali</small></span><span lang="or">ଓଡ଼ିଆ<small>Odia</small></span>
+    </div>
+  </div>
+  <dl class="facts">
+    <div><dt>Status</dt><dd>Working app, runs on a laptop</dd></div>
+    <div><dt>Built with</dt><dd>Python, FastAPI, FFmpeg, open speech models, LLM agents</dd></div>
+    <div><dt>My role</dt><dd>Product owner</dd></div>
+  </dl>
+</div></section>
+
+<section class="band" id="why"><div class="wrap split">
+  <div class="story">
+    <h2>Why I built it</h2>
+    <p>When a lending app changes, every field officer who uses it has to learn the new screen, and quickly. Training teams record the screen, write a script, get it translated, find voices and edit. A short video takes days per language, and by the time the Odia version is ready the screen may have changed again.</p>
+    <p>The harder problem is that a recording doesn't show the parts that matter most to a field officer. TrainCast asks for them up front and writes them into the narration.</p>
+  </div>
+  <div>
+    <h3>What the screen doesn't show</h3>
+    <div class="unseen">
+      <p>Who does what: the customer enters the OTP on the officer's device, not their own.</p>
+      <p>Which fields are mandatory, which are optional, and which fill themselves from CKYC.</p>
+      <p>What happens outside the app while it waits, and what to do if KYC is rejected.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band soft" id="how"><div class="wrap split">
+  <div class="story">
+    <h2>How a video gets made</h2>
+    <p>A small team of agents, each with one job, hands work to the next. The first real journey through it was CKYC onboarding.</p>
+    <p class="muted">A repair agent retries anything that fails, waits out usage limits and re-plans when a step goes wrong, so a long run doesn't stop at the first error.</p>
+  </div>
+  <ol class="steps" style="margin-top:0">
+    <li><div><b>Director</b><p>Watches the recordings, finds each screen and drops the duplicates, and maps the journey, including the fallback and alternative paths.</p></div></li>
+    <li><div><b>Script writer</b><p>Writes the narration the way a senior trainer talks a new officer through a case, not as a list of clicks.</p></div></li>
+    <li class="you"><div><b>You approve the English script</b><p>Edit any line in place. Corrections carry into every language, and nothing is translated before this.</p></div></li>
+    <li><div><b>Translation and production</b><p>Translates with a pronunciation list per language, generates the voice, and times each line and freeze-frame to the exact screen change.</p></div></li>
+    <li><div><b>Reviewer</b><p>Transcribes the finished audio to check it says what the script says, and runs the other quality checks. Issues go back for a fix.</p></div></li>
+    <li><div><b>Videos</b><p>One MP4 per language with chapters, plus a caption file.</p></div></li>
+  </ol>
+</div></section>
+
+<section class="band dark" id="decisions"><div class="wrap split">
+  <div class="story">
+    <h2>Decisions that shaped it</h2>
+    <p class="muted">The people running it are trainers and product teams. The people watching are field staff, in their own language.</p>
+  </div>
+  <dl class="calls">
+    <div><dt>A person signs off the script</dt><dd>Wrong narration in six languages is six times the damage. The approval gate sits where a fix is cheapest.</dd></div>
+    <div><dt>Recordings stay on the machine</dt><dd>Screens of a lending app can carry customer data. Cutting, voices, captions and rendering all run locally; only the planning and writing call a model.</dd></div>
+    <div><dt>Any model the team already has</dt><dd>Each agent can use a different provider, from Anthropic and OpenAI to Azure, Gemini, Bedrock or a local model, with automatic fallback. A team with one Claude subscription can run it without buying API credits.</dd></div>
+    <div><dt>It should look like the lender's own training</dt><dd>Given one reference video, it picks up the lender's logo, colours and tone and keeps them for every video after that.</dd></div>
+  </dl>
+</div></section>
+
+<section class="band" id="now"><div class="wrap split">
+  <div class="story"><h2>Where it is now</h2></div>
+  <div>
+    <div class="status" style="margin-top:0">
+      <h3>A working app, hardened on a Windows laptop</h3>
+      <p class="muted">A local web app with setup scripts for Windows, macOS and Linux. Most of the hard work came from real runs: variable frame-rate recordings that drifted out of sync, captions in Indian scripts, memory limits at 1080p, and voice and visuals that had to stand up next to a professionally produced training video. Voice is mastered to broadcast loudness, and posters, chapter cards and a recap are designed in, not added later.</p>
+    </div>
+  </div>
+</div></section>
+<section class="band dark" id="contact"><div class="wrap">
+  <h2>Get in touch</h2>
+  <p class="muted" style="margin-top:12px;max-width:40em">About a bank pilot, API access or a product role.</p>
+  <div class="contact"><p>Email <a href="mailto:raveendrareddyvallapureddy@gmail.com">raveendrareddyvallapureddy@gmail.com</a></p><p>GitHub <a href="https://github.com/raveendrareddyvallapureddy-bit">github.com/raveendrareddyvallapureddy-bit</a></p></div>
+  <h3 style="margin-top:44px">More products</h3>
+  <ul class="more"><li><a href="../bankvision/"><b>BankVision AI</b><span class="muted">Face checks for group lending</span></a></li><li><a href="../reguradar/"><b>ReguRadar India</b><span class="muted">RBI rules, answered as on a date</span></a></li><li><a href="../ai-los/"><b>AI LOS</b><span class="muted">Every loan product from one flow</span></a></li><li><a href="../one-go/"><b>One-Go Product OS</b><span class="muted">From the meeting to the audit trail</span></a></li></ul>
+  <div class="foot muted"><p>&copy; 2026 Raveendra Reddy V.</p></div>
+</div></section>
+</body>
+</html>

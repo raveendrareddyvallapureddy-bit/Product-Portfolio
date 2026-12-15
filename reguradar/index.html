@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReguRadar India | Raveendra Reddy V.</title>
+<meta name="description" content="ReguRadar India is a regulatory memory for banks and NBFCs: ask which RBI instructions applied on any date and get the answer with its source. Try the as-on-date example on RBI&#x27;s digital lending instructions.">
+<link rel="canonical" href="https://raveendrareddyvallapureddy-bit.github.io/Product-Portfolio/reguradar/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ReguRadar India | Raveendra Reddy V.">
+<meta property="og:description" content="ReguRadar India is a regulatory memory for banks and NBFCs: ask which RBI instructions applied on any date and get the answer with its source. Try the as-on-date example on RBI&#x27;s digital lending instructions.">
+<meta property="og:image" content="https://raveendrareddyvallapureddy-bit.github.io/Product-Portfolio/reguradar/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../">Raveendra Reddy V.</a>
+  <nav class="links" aria-label="On this page">
+    <a href="#asof">Try it</a><a href="#how">How it's built</a><a href="#now">Status</a><a href="../#products">All products</a>
+  </nav>
+</div></header>
+<style>
+.asks{list-style:none;margin:0;padding:0}
+.asks li{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(19px,1.8vw,22px);line-height:1.3;padding:14px 0;border-top:1px solid var(--line)}
+.asof{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,48px);margin-top:28px;align-items:start}
+.pick label{display:block;font-weight:600;margin-bottom:6px}
+.pick input[type=date]{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.presets button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.presets button[aria-pressed=true]{background:var(--sel);color:#fff;border-color:var(--sel)}
+.tl{position:relative;margin:4px 0 6px;padding-top:6px}
+.tl .row{position:relative;height:30px;margin:6px 0}
+.tl .bar{position:absolute;top:0;height:100%;border-radius:4px;background:var(--line);display:flex;align-items:center;padding:0 8px;font-size:13px;white-space:nowrap;overflow:hidden}
+.tl .bar.on{background:var(--go);color:#fff}
+.tl .bar.sub{height:60%;top:20%;background:transparent;border:1.5px dashed var(--muted);color:var(--muted)}
+.tl .bar.sub.on{border-color:var(--go);color:var(--go)}
+.tl .lab{position:absolute;top:0;line-height:30px;font-size:13px;color:var(--muted);white-space:nowrap}
+.tl .now{position:absolute;top:0;bottom:0;width:2.5px;background:var(--rev);z-index:2}
+.tl .axis{position:relative;height:22px;border-top:1px solid var(--muted);font-size:12.5px;color:var(--muted)}
+.tl .axis span{position:absolute;top:4px;transform:translateX(-50%)}
+.answer h3{font-size:22px;margin-bottom:10px}
+.answer ol{margin:0;padding:0;list-style:none}
+.answer li{padding:12px 0;border-top:1px solid var(--line)}
+.answer li b{display:block}.answer li small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.answer li.off b{color:var(--muted);font-weight:500}
+@media (max-width:900px){.asof{grid-template-columns:1fr}}
+</style>
+
+<section class="band dark" id="top"><div class="wrap phero">
+  <div>
+    <h1>ReguRadar India</h1>
+    <p class="lede muted">A regulatory memory for banks and NBFCs. Ask which RBI instructions applied on any date and get the answer with the paragraph it came from, not a newsletter of this week's circulars.</p>
+  </div>
+  <dl class="facts">
+    <div><dt>Status</dt><dd>Engineering scaffold, 66 tests passing</dd></div>
+    <div><dt>Built with</dt><dd>Python, FastAPI, Temporal, Neo4j, Qdrant, PostgreSQL, Next.js</dd></div>
+    <div><dt>My role</dt><dd>Product owner</dd></div>
+  </dl>
+</div></section>
+
+<section class="band" id="why"><div class="wrap split">
+  <div class="story">
+    <h2>Why it's needed</h2>
+    <p>RBI rarely changes one rule at a time. A circular amends a direction, the direction is consolidated into a new one, parts of it take effect on different dates, and FAQs settle the edges months later. Compliance teams track this in spreadsheets and email.</p>
+    <p>That works until an auditor asks about a loan sanctioned two years ago. Then someone rebuilds by hand what was in force that day, and hopes nothing was missed. Regulatory-update services tell you what changed this week. I wanted one that could answer for any date and show its source.</p>
+  </div>
+  <div>
+    <h3 style="margin-bottom:6px">Questions it's built to answer</h3>
+    <ul class="asks">
+      <li>Which instructions applied to the digital loans we sanctioned in March 2023?</li>
+      <li>What has changed for our lending service providers since last quarter?</li>
+      <li>Which of our internal policies still cite an instruction that has been repealed?</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band soft" id="asof"><div class="wrap">
+  <h2>Asking by date</h2>
+  <p class="intro muted">The core idea, on a small real example: RBI's instructions on digital lending by an NBFC, 2020 to 2026. Pick a date and see what was in force.</p>
+  <div class="asof">
+    <div class="pick">
+      <label for="d">As on</label>
+      <input type="date" id="d" min="2020-01-01" max="2026-12-31" value="2023-03-15">
+      <div class="presets" id="presets">
+        <button type="button" data-d="2021-06-01">June 2021</button>
+        <button type="button" data-d="2023-03-15" aria-pressed="true">March 2023</button>
+        <button type="button" data-d="2025-09-01">September 2025</button>
+        <button type="button" id="today">Today</button>
+      </div>
+      <p class="fine muted">Simplified from RBI's published instructions. Transition periods and exceptions are left out. Not legal advice.</p>
+    </div>
+    <div>
+      <div class="tl" id="tl" aria-hidden="true"></div>
+      <div class="answer" aria-live="polite"><h3 id="ans-h"></h3><ol id="ans"></ol></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap split">
+  <div class="story">
+    <h2>How it's built</h2>
+    <p>Five layers, from the regulator's website to the person asking the question. The dates live in the knowledge core: every link between two instructions says when it started to apply and what replaced it, and every query is filtered by date before anything else happens.</p>
+  </div>
+  <ol class="steps" style="margin-top:0">
+    <li><div><b>Sources</b><p>RBI, SEBI, NPCI and MeitY publications, enforcement orders, and the bank's own policies.</p></div></li>
+    <li><div><b>Ingestion and extraction</b><p>Scrape, parse and extract obligations, each with a confidence score. Low-confidence extractions wait for a regulatory analyst.</p></div></li>
+    <li><div><b>Knowledge core</b><p>A Neo4j graph with date-bound links, Qdrant for search, PostgreSQL and object storage for the documents.</p></div></li>
+    <li><div><b>Application services</b><p>Six modules on top of the core, starting with the as-on-date query and a daily briefing.</p></div></li>
+    <li><div><b>Where people use it</b><p>A web app, and alerts in Slack, Teams, Jira and email.</p></div></li>
+  </ol>
+</div></section>
+
+<section class="band dark" id="decisions"><div class="wrap split">
+  <div class="story">
+    <h2>Decisions that shaped it</h2>
+    <p class="muted">A compliance product is only useful if the compliance team trusts every line of it. Most of these decisions are about that.</p>
+  </div>
+  <div>
+    <dl class="calls">
+      <div><dt>Dates live on the links</dt><dd>Documents don't change; their relationships do. Putting effective dates on the links is what lets one question about 2023 and 2026 return two different, correct answers.</dd></div>
+      <div><dt>No citation, no answer</dt><dd>Every claim a user sees points to the document and the exact characters it came from. An extraction that can't be anchored is dropped, not shown with a caveat.</dd></div>
+      <div><dt>When unsure, a person decides</dt><dd>An unclear interpretation goes to a regulatory analyst's queue. The system never guesses at what a rule means.</dd></div>
+      <div><dt>Customer data never reaches a model</dt><dd>All model calls go through one client that strips PAN, Aadhaar, IFSC codes, emails and keys first. Model names live in configuration, not code.</dd></div>
+    </dl>
+  </div>
+</div></section>
+
+<section class="band" id="now"><div class="wrap split">
+  <div class="story">
+    <h2>Where it is now</h2>
+  </div>
+  <div>
+    <div class="status" style="margin-top:0">
+      <h3>A tested scaffold, not yet a product</h3>
+      <p class="muted">Six shared packages, three service stubs, 66 passing tests and a four-job CI pipeline. The first entry in the test corpus is RBI's digital lending directions, with citation anchors checked to the byte. There's a 24-month roadmap behind it.</p>
+      <p class="muted">Next, in order: the live extraction pipeline, the review screen for analysts, then the daily briefing. The last two depend on real data flowing through the first.</p>
+    </div>
+  </div>
+</div></section>
+
+<script>
+{
+  const START = Date.UTC(2020, 0, 1), END = Date.UTC(2027, 0, 1);
+  const T = (s) => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+  const pct = (t) => ((t - START) / (END - START)) * 100;
+  const long = (s) => new Date(T(s)).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  // Each instruction, when it began to apply, and when it was replaced.
+  const ITEMS = [
+    { from: "2020-06-24", to: "2025-05-08", short: "2020 circular", title: "Loans sourced over digital lending platforms: adherence to Fair Practices Code and outsourcing guidelines", what: "The lender stays answerable for what its digital platforms do." },
+    { from: "2022-09-02", to: "2025-05-08", short: "2022 guidelines", title: "Guidelines on Digital Lending", what: "Key Fact Statement, disbursal straight to the borrower's account, a cooling-off period, a named grievance officer." },
+    { from: "2023-06-08", to: "2025-05-08", short: "DLG", title: "Guidelines on Default Loss Guarantee in Digital Lending", what: "Default loss guarantee cover capped at 5 per cent of the loan portfolio." },
+    { from: "2025-05-08", to: "2025-11-28", short: "2025 directions", title: "Reserve Bank of India (Digital Lending) Directions, 2025", what: "Replaces the three above in one document." },
+    { from: "2025-06-15", to: "2025-11-28", short: "App reporting", title: "Reporting digital lending apps to RBI", what: "A provision of the 2025 directions with its own start date.", sub: true },
+    { from: "2025-11-01", to: "2025-11-28", short: "Multi-lender", title: "Apps that show offers from several lenders", what: "A provision of the 2025 directions with its own start date.", sub: true },
+    { from: "2025-11-28", to: null, short: "Consolidated", title: "RBI's consolidated directions for NBFCs", what: "Digital lending becomes a chapter in the directions for each type of lender." },
+  ];
+  { const n = new Date(), iso = new Date(Math.min(n.getTime(), END - 864e5)).toISOString().slice(0, 10); document.getElementById("today").dataset.d = iso; }
+  const tl = document.getElementById("tl"), input = document.getElementById("d");
+  tl.innerHTML = ITEMS.map((it, i) => {
+    const a = pct(T(it.from)), b = pct(it.to ? T(it.to) : END);
+    const w = Math.max(b - a, 1.2), inside = w > 11;
+    // Short bars carry their label beside them: on the right if there's room, else on the left.
+    const side = inside ? "" : (b < 78 ? `<span class="lab" style="left:calc(${a + w}% + 6px)">${it.short}</span>` : `<span class="lab" style="right:calc(${100 - a}% + 6px)">${it.short}</span>`);
+    return `<div class="row"><div class="bar${it.sub ? " sub" : ""}" data-i="${i}" style="left:${a}%;width:${w}%">${inside ? it.short : ""}</div>${side}</div>`;
+  }).join("") + `<div class="now" id="now"></div><div class="axis">${[2020, 2021, 2022, 2023, 2024, 2025, 2026].map((y) => `<span style="left:${pct(Date.UTC(y, 0, 1))}%">${y}</span>`).join("")}</div>`;
+  function render(s) {
+    const t = T(s);
+    if (!(t >= START && t < END)) return;
+    document.getElementById("now").style.left = `${pct(t)}%`;
+    const on = ITEMS.filter((it) => T(it.from) <= t && (!it.to || t < T(it.to)));
+    const later = ITEMS.filter((it) => T(it.from) > t && !it.sub).slice(0, 1);
+    for (const el of tl.querySelectorAll(".bar")) el.classList.toggle("on", on.includes(ITEMS[+el.dataset.i]));
+    document.getElementById("ans-h").textContent = on.length ? `In force on ${long(s)}` : `Nothing specific to digital lending on ${long(s)}`;
+    document.getElementById("ans").innerHTML = on.map((it) => `<li><b>${it.title}</b><small>Since ${long(it.from)}. ${it.what}</small></li>`).join("")
+      + later.map((it) => `<li class="off"><b>Next: ${it.title}</b><small>From ${long(it.from)}</small></li>`).join("");
+    for (const b of document.querySelectorAll("#presets button")) b.setAttribute("aria-pressed", String(b.dataset.d === s));
+  }
+  input.addEventListener("input", () => input.value && render(input.value));
+  for (const b of document.querySelectorAll("#presets button")) b.addEventListener("click", () => { input.value = b.dataset.d; render(b.dataset.d); });
+  render(input.value);
+}
+</script>
+<section class="band dark" id="contact"><div class="wrap">
+  <h2>Get in touch</h2>
+  <p class="muted" style="margin-top:12px;max-width:40em">About a bank pilot, API access or a product role.</p>
+  <div class="contact"><p>Email <a href="mailto:raveendrareddyvallapureddy@gmail.com">raveendrareddyvallapureddy@gmail.com</a></p><p>GitHub <a href="https://github.com/raveendrareddyvallapureddy-bit">github.com/raveendrareddyvallapureddy-bit</a></p></div>
+  <h3 style="margin-top:44px">More products</h3>
+  <ul class="more"><li><a href="../bankvision/"><b>BankVision AI</b><span class="muted">Face checks for group lending</span></a></li><li><a href="../ai-los/"><b>AI LOS</b><span class="muted">Every loan product from one flow</span></a></li><li><a href="../traincast/"><b>TrainCast Studio</b><span class="muted">Screen recordings to training videos</span></a></li><li><a href="../one-go/"><b>One-Go Product OS</b><span class="muted">From the meeting to the audit trail</span></a></li></ul>
+  <div class="foot muted"><p>&copy; 2026 Raveendra Reddy V.</p></div>
+</div></section>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One-Go Product OS | Raveendra Reddy V.</title>
+<meta name="description" content="One-Go is a workspace for BFSI product teams that carries a decision from the meeting into minutes, backlog, Jira and the audit trail, and runs on a laptop or inside a bank with the same code.">
+<link rel="canonical" href="https://raveendrareddyvallapureddy-bit.github.io/Product-Portfolio/one-go/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="One-Go Product OS | Raveendra Reddy V.">
+<meta property="og:description" content="One-Go is a workspace for BFSI product teams that carries a decision from the meeting into minutes, backlog, Jira and the audit trail, and runs on a laptop or inside a bank with the same code.">
+<meta property="og:image" content="https://raveendrareddyvallapureddy-bit.github.io/Product-Portfolio/one-go/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../">Raveendra Reddy V.</a>
+  <nav class="links" aria-label="On this page">
+    <a href="#switch">Try it</a><a href="#decisions">Decisions</a><a href="#now">Status</a><a href="../#products">All products</a>
+  </nav>
+</div></header>
+<style>
+.switch{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--draw);border-radius:999px;overflow:hidden;margin-top:24px}
+.switch button{min-height:44px;padding:0 20px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;font-weight:500}
+.switch button[aria-pressed=true]{background:var(--sel);color:#fff;font-weight:600}
+.prov{width:100%;border-collapse:collapse;margin-top:20px;font-size:16px}
+.prov th{text-align:left;font-size:14px;font-weight:600;color:var(--muted);padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+.prov td{padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.prov td:first-child{font-weight:600;width:28%}
+.prov td.v{transition:background .3s}
+.prov td.v.flash{background:light-dark(#e9f4ee,#10261d)}
+.prov small{display:block;color:var(--muted);font-size:14px}
+.same{margin-top:14px;font-size:15px}
+.mods{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mods li{background:var(--bg);border-top:3px solid var(--draw);padding:12px 12px 14px;font-weight:600;font-size:15px}
+.mods li small{display:block;font-weight:400;color:var(--muted);font-size:13.5px;margin-top:3px}
+@media (max-width:900px){.mods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<section class="band dark" id="top"><div class="wrap phero">
+  <div>
+    <h1>One-Go Product OS</h1>
+    <p class="lede muted">A workspace for BFSI product teams that carries a decision from the meeting where it was made into the minutes, the backlog, Jira and the audit trail, and checks new regulation against what the team has documented.</p>
+  </div>
+  <dl class="facts">
+    <div><dt>Status</dt><dd>Working prototype, May 2026</dd></div>
+    <div><dt>Built with</dt><dd>FastAPI, Next.js, SQLAlchemy, LangChain</dd></div>
+    <div><dt>My role</dt><dd>Product owner</dd></div>
+  </dl>
+</div></section>
+
+<section class="band" id="why"><div class="wrap split">
+  <div class="story">
+    <h2>Why I built it</h2>
+    <p>On a lending product team, a decision gets made on a call with the bank. Someone writes it up, if there's time. Someone else turns it into Jira tickets. A third person checks it against regulation, sometimes. Months later, when the bank's auditor asks why a feature behaves the way it does, the answer is spread across five tools and somebody's memory.</p>
+    <p>The second problem is where it can run. Many banks won't let meeting audio or customer data near a public AI service, and a product team still needs to try ideas on a laptop with no budget. The same product had to work both ways.</p>
+  </div>
+  <div>
+    <h3>Following one decision</h3>
+    <ol class="steps">
+      <li><div><b>Meeting</b><p>The recording is uploaded and transcribed.</p></div></li>
+      <li><div><b>Minutes</b><p>Decisions, action items and owners are pulled out of the transcript.</p></div></li>
+      <li><div><b>Backlog</b><p>User stories with acceptance criteria are drafted from the minutes, for the team to edit.</p></div></li>
+      <li><div><b>Jira and Confluence</b><p>Tasks go to Jira and the summary to Confluence. Every ticket carries the ID of the meeting it came from.</p></div></li>
+      <li><div><b>Audit trail</b><p>A traceability view links each ticket back to its meeting and decision.</p></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band soft" id="switch"><div class="wrap">
+  <h2>Same code, two homes</h2>
+  <p class="intro muted">Every outside service sits behind an interface, and one setting decides which one is used. Switch it and see what changes.</p>
+  <div class="switch" role="group" aria-label="Where it runs">
+    <button type="button" data-env="laptop" aria-pressed="true">On a laptop, free</button>
+    <button type="button" data-env="bank" aria-pressed="false">Inside a bank</button>
+  </div>
+  <div style="overflow-x:auto"><table class="prov">
+    <thead><tr><th scope="col">Service</th><th scope="col">Used</th></tr></thead>
+    <tbody id="prov"></tbody>
+  </table></div>
+  <p class="same" id="same" aria-live="polite"></p>
+
+  <h3 style="margin-top:44px">The twelve modules</h3>
+  <ul class="mods">
+    <li>Meeting recorder<small>Upload and transcribe</small></li>
+    <li>Minutes of meeting<small>Decisions, actions, owners</small></li>
+    <li>Product backlog<small>Stories from the minutes</small></li>
+    <li>Sprint intelligence<small>Planning suggestions</small></li>
+    <li>Integration hub<small>Jira and Confluence</small></li>
+    <li>Stakeholder hub<small>Updates drafted from a meeting or sprint</small></li>
+    <li>Regulatory intelligence<small>New rules checked against your pages</small></li>
+    <li>Document intelligence<small>Risk flags and key clauses</small></li>
+    <li>Risk and compliance<small>Scored risks and a heatmap</small></li>
+    <li>Impact simulator<small>Go or no-go on a proposed change</small></li>
+    <li>Audit trail<small>Traceability and the event log</small></li>
+    <li>Executive dashboard<small>One view, with a written brief</small></li>
+  </ul>
+</div></section>
+
+<section class="band dark" id="decisions"><div class="wrap split">
+  <div class="story">
+    <h2>Decisions that shaped it</h2>
+    <p class="muted">These were set as rules before any module was written, because they are expensive to add later.</p>
+  </div>
+  <dl class="calls">
+    <div><dt>Every service behind an interface</dt><dd>Language model, database, file storage and transcription. Module code only ever calls the interface, so moving from a laptop to a bank is a configuration change.</dd></div>
+    <div><dt>Personal data is masked before any model call</dt><dd>Aadhaar, PAN, phone and account numbers are scrubbed on the way in and out, and every call is logged with who made it and the masked payload.</dd></div>
+    <div><dt>Roles from the first day</dt><dd>Every endpoint declares the permission it needs, checked before the handler runs.</dd></div>
+    <div><dt>Every ticket traces back to a meeting</dt><dd>If a ticket can't say which decision it came from, the audit trail has a hole in it.</dd></div>
+  </dl>
+</div></section>
+
+<section class="band" id="now"><div class="wrap split">
+  <div class="story"><h2>Where it is now</h2></div>
+  <div>
+    <div class="status" style="margin-top:0">
+      <h3>A working prototype on one machine</h3>
+      <p class="muted">Twelve modules behind one API, ten screens and 133 files. It runs on a laptop with a local model and SQLite, and a test suite shows the switch to the enterprise setup works without touching module code.</p>
+      <p class="muted">Working on the builder's machine isn't the same as being ready for a bank's security audit. Next is proving the switch under real use, then a security review, before a team runs live work on it.</p>
+    </div>
+  </div>
+</div></section>
+
+<script>
+{
+  const ROWS = [
+    ["Language model", ["Ollama, running Llama 3 on the laptop", "No data leaves the machine"], ["Claude or OpenAI", "Through the bank's approved account"]],
+    ["Database", ["SQLite", "A single file"], ["PostgreSQL", "The bank's managed instance"]],
+    ["File storage", ["A local folder", ""], ["Amazon S3 or Azure Blob", "Wherever the bank keeps documents"]],
+    ["Meeting transcription", ["Whisper, on the laptop", ""], ["AssemblyAI", ""]],
+  ];
+  const body = document.getElementById("prov");
+  let env = "laptop";
+  function render(flash) {
+    body.innerHTML = ROWS.map(([name, a, b]) => {
+      const [main, note] = env === "laptop" ? a : b;
+      return `<tr><td>${name}</td><td class="v${flash ? " flash" : ""}">${main}${note ? `<small>${note}</small>` : ""}</td></tr>`;
+    }).join("");
+    document.getElementById("same").textContent = env === "laptop"
+      ? "Setting: APP_ENV=testing. Module code changed: none."
+      : "Setting: APP_ENV=production. Module code changed: none.";
+    for (const b of document.querySelectorAll(".switch button")) b.setAttribute("aria-pressed", String(b.dataset.env === env));
+    if (flash) setTimeout(() => body.querySelectorAll(".flash").forEach((td) => td.classList.remove("flash")), 600);
+  }
+  for (const b of document.querySelectorAll(".switch button")) b.addEventListener("click", () => { if (env !== b.dataset.env) { env = b.dataset.env; render(true); } });
+  render(false);
+}
+</script>
+<section class="band dark" id="contact"><div class="wrap">
+  <h2>Get in touch</h2>
+  <p class="muted" style="margin-top:12px;max-width:40em">About a bank pilot, API access or a product role.</p>
+  <div class="contact"><p>Email <a href="mailto:raveendrareddyvallapureddy@gmail.com">raveendrareddyvallapureddy@gmail.com</a></p><p>GitHub <a href="https://github.com/raveendrareddyvallapureddy-bit">github.com/raveendrareddyvallapureddy-bit</a></p></div>
+  <h3 style="margin-top:44px">More products</h3>
+  <ul class="more"><li><a href="../bankvision/"><b>BankVision AI</b><span class="muted">Face checks for group lending</span></a></li><li><a href="../reguradar/"><b>ReguRadar India</b><span class="muted">RBI rules, answered as on a date</span></a></li><li><a href="../ai-los/"><b>AI LOS</b><span class="muted">Every loan product from one flow</span></a></li><li><a href="../traincast/"><b>TrainCast Studio</b><span class="muted">Screen recordings to training videos</span></a></li></ul>
+  <div class="foot muted"><p>&copy; 2026 Raveendra Reddy V.</p></div>
+</div></section>
+</body>
+</html>

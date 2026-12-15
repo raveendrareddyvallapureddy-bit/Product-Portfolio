@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI LOS | Raveendra Reddy V.</title>
+<meta name="description" content="AI LOS is a loan origination design in which every loan product is a configuration of one nine-stage flow. AI agents draft the configuration, a person approves it, and deterministic engines run the loan.">
+<link rel="canonical" href="https://raveendrareddyvallapureddy-bit.github.io/Product-Portfolio/ai-los/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI LOS | Raveendra Reddy V.">
+<meta property="og:description" content="AI LOS is a loan origination design in which every loan product is a configuration of one nine-stage flow. AI agents draft the configuration, a person approves it, and deterministic engines run the loan.">
+<meta property="og:image" content="https://raveendrareddyvallapureddy-bit.github.io/Product-Portfolio/ai-los/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../">Raveendra Reddy V.</a>
+  <nav class="links" aria-label="On this page">
+    <a href="#composer">Try it</a><a href="#planes">How it works</a><a href="#now">Status</a><a href="../#products">All products</a>
+  </nav>
+</div></header>
+<style>
+.choose{display:flex;flex-wrap:wrap;gap:14px 28px;margin-top:26px;align-items:end}
+.choose fieldset{border:0;padding:0;margin:0}
+.choose legend{font-weight:600;margin-bottom:8px;padding:0}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--draw);border-radius:6px;overflow:hidden}
+.dark .seg{border-color:#ffffff55}
+.seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:block;padding:10px 14px;font-size:15px}
+.seg label+label span{border-left:1px solid var(--draw)}
+.seg input:checked+span{background:var(--sel);color:#fff;font-weight:600}
+.seg input:focus-visible+span{outline:3px solid #7d9bff;outline-offset:-3px}
+.seg input:disabled+span{opacity:.4;cursor:not-allowed}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:22px 0 4px;font-size:14px}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.key i{display:inline-block;width:22px;height:12px;border-radius:6px}
+.k-base{background:var(--draw)}.k-prod{background:var(--go)}.k-lend{background:var(--rev)}.k-ai{border:2px dashed var(--sky)}
+.flow{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-top:14px}
+.stage{background:var(--bg);border-top:4px solid var(--draw);padding:10px 10px 12px;min-height:100%}
+.stage h3{font-family:"IBM Plex Sans",sans-serif;font-size:13.5px;font-weight:600;line-height:1.3;margin-bottom:8px}
+.stage h3 span{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:22px;color:var(--sky);line-height:1}
+.stage ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.stage li{font-size:13px;line-height:1.3;padding:5px 7px;border-radius:4px;background:var(--soft);border-left:4px solid var(--draw)}
+.stage li.prod{border-left-color:var(--go);background:light-dark(#e9f4ee,#10261d)}
+.stage li.lend{border-left-color:var(--rev);background:light-dark(#f8efe0,#2b2110)}
+.stage li.ai{border:1.5px dashed var(--sky);border-left-width:4px;background:transparent}
+.stage li.new{animation:pop .5s ease-out}
+@keyframes pop{from{transform:translateY(-4px);opacity:0}to{transform:none;opacity:1}}
+.tally{margin-top:14px;font-size:15px}
+@media (max-width:1100px){.flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){.flow{grid-template-columns:1fr}}
+.planes{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,40px);margin-top:26px}
+.plane{border-top:5px solid var(--sky);padding-top:14px}.plane+.plane{border-top-color:var(--go)}
+.plane h3{margin-bottom:8px}.plane p+p{margin-top:10px}
+@media (max-width:760px){.planes{grid-template-columns:1fr}}
+</style>
+
+<section class="band dark" id="top"><div class="wrap phero">
+  <div>
+    <h1>AI LOS</h1>
+    <p class="lede muted">A loan origination design in which every loan product is a configuration of the same nine-stage flow. AI agents draft the configuration, a person approves it, and deterministic engines run the loan.</p>
+  </div>
+  <dl class="facts">
+    <div><dt>Status</dt><dd>Working prototypes and an engineering spec</dd></div>
+    <div><dt>Built with</dt><dd>Temporal, PostgreSQL, a rules engine, LLM agents</dd></div>
+    <div><dt>My role</dt><dd>Product owner and designer</dd></div>
+  </dl>
+</div></section>
+
+<section class="band" id="why"><div class="wrap split">
+  <div class="story">
+    <h2>Why I designed it</h2>
+    <p>Most loan origination systems grow the same way. The first loan product is built as a flow. The second is a copy of the first with changes. By the fifth there are five flows that share most of their steps and drift further apart with every change request. A new product, or a new lender with its own credit policy, means another copy and another full round of testing.</p>
+    <p>I started from the flow I know best, JLG and SHG group lending, and kept asking which steps were truly specific to it. Very few were. So the design has one backbone that never changes, and a loan product is a set of additions to it.</p>
+  </div>
+  <div class="story">
+    <h3 style="margin-bottom:10px">How a product's flow is put together</h3>
+    <p>The steps every loan needs, plus what this product adds or removes, plus what this lender's policy adds or removes, plus any override for one application. All four are configuration. The engine that runs them is the same for a ₹30,000 JLG loan and a ₹20 lakh MSME loan.</p>
+    <p class="muted">AI steps, like reading documents or summarising a file for the underwriter, plug into specific stages. They suggest; the rules engine or a person decides.</p>
+  </div>
+</div></section>
+
+<section class="band soft" id="composer"><div class="wrap">
+  <h2>One flow, many products</h2>
+  <p class="intro muted">A simplified version of the prototype's composer. Pick a product and a lender and watch the same nine stages fill in differently.</p>
+  <div class="choose">
+    <fieldset><legend>Loan product</legend><div class="seg" id="prod">
+      <label><input type="radio" name="p" value="jlg" checked><span>JLG group loan</span></label>
+      <label><input type="radio" name="p" value="msme"><span>MSME loan</span></label>
+      <label><input type="radio" name="p" value="gold"><span>Gold loan</span></label>
+      <label><input type="radio" name="p" value="kcc"><span>Kisan Credit Card</span></label>
+    </div></fieldset>
+    <fieldset><legend>Lender</legend><div class="seg" id="lend">
+      <label><input type="radio" name="l" value="mfi" checked><span>NBFC-MFI</span></label>
+      <label><input type="radio" name="l" value="bank"><span>Bank</span></label>
+      <label><input type="radio" name="l" value="lsp"><span>NBFC with a digital partner</span></label>
+    </div></fieldset>
+    <p class="muted" id="lend-note" style="font-size:14px;align-self:center" hidden>A Kisan Credit Card is a bank product.</p>
+  </div>
+  <div class="key"><span><i class="k-base"></i>Every loan</span><span><i class="k-prod"></i>From the product</span><span><i class="k-lend"></i>From the lender</span><span><i class="k-ai"></i>AI suggests, rules or a person decide</span></div>
+  <div class="flow" id="flow"></div>
+  <p class="tally" id="tally" aria-live="polite"></p>
+  <p class="fine muted">Illustrative. A real configuration carries many more steps and the rules inside each one, such as the eligibility thresholds and who may approve a deviation.</p>
+</div></section>
+
+<section class="band" id="planes"><div class="wrap">
+  <h2>Two planes, kept apart</h2>
+  <p class="intro muted">The line between them is the core decision: models are allowed to write a proposal, never to move a loan.</p>
+  <div class="planes">
+    <div class="plane"><h3>Authoring</h3><p>A product manager describes the product in plain English: who it's for, the ticket size, what the lender's policy requires. Agents in the studio turn the brief into a configuration and show it as a diff against what's live.</p><p>Nothing changes until a person approves it at a blocking gate. A proposed policy is replayed against past applications first, so the approver sees how decisions would shift.</p></div>
+    <div class="plane"><h3>Execution</h3><p>A deterministic state machine on Temporal and PostgreSQL runs each application through the nine stages. A stage only completes when its requirements are met, and every transition is written to an audit ledger.</p><p>No model call decides anything on this side. If the same application runs twice, it gets the same result twice.</p></div>
+  </div>
+</div></section>
+
+<section class="band dark" id="decisions"><div class="wrap split">
+  <div class="story">
+    <h2>Decisions that shaped it</h2>
+    <p class="muted">Each of these came from something I've watched go wrong on a lending programme, or from a question a bank's risk team would ask first.</p>
+  </div>
+  <dl class="calls">
+    <div><dt>Agents propose, engines decide</dt><dd>Credit and compliance outcomes come only from versioned rules and people with the right role. Agents draft, summarise and flag.</dd></div>
+    <div><dt>Compliance rules are gates, not checklists</dt><dd>The Key Fact Statement before acceptance, consent that can be revoked, default loss guarantee within 5 per cent, data kept in India: each blocks the application from moving on until it's met.</dd></div>
+    <div><dt>Every field knows where it came from</dt><dd>Typed by staff, read from a document, fetched from an integration or derived by a rule. When a value is disputed, the answer is one click away.</dd></div>
+    <div><dt>The audit trail can't be edited quietly</dt><dd>Events are chained by hash, so a changed or missing entry shows up.</dd></div>
+  </dl>
+</div></section>
+
+<section class="band" id="now"><div class="wrap split">
+  <div class="story"><h2>Where it is now</h2></div>
+  <div>
+    <div class="status" style="margin-top:0">
+      <h3>Prototypes and a spec, no live loans yet</h3>
+      <p class="muted">Working prototypes in the browser: the flow composer, a studio that compiles a brief with a live model call, a core-flow engine with role-gated actions, compliance gates and an event-sourced audit trail, an application data viewer and the role-based access matrix. An engineering spec and a requirements catalogue are ready to hand to a team.</p>
+      <p class="muted">I compared the design with the AI-first LOS products on the market. Four gaps came out of it and form the backlog: conversational and voice intake for borrowers, one context from origination through collections, backtesting a policy before it goes live (now in the prototype), and models grounded in lending data rather than general-purpose ones. The gap no prototype closes is production proof: it hasn't run a real loan.</p>
+    </div>
+  </div>
+</div></section>
+
+<script>
+{
+  const STAGES = ["Intake and identity", "Data capture", "Verification", "Eligibility and rules", "Underwriting and decision", "Offer and agreement", "Pre-disbursement", "Disbursement", "After disbursement"];
+  // [stage, step, kind]; kind: b = every loan, a = AI suggests
+  const BASE = [
+    [0, "Lead capture", "b"], [0, "Consent", "b"], [0, "eKYC or CKYC lookup", "b"],
+    [1, "Applicant and KYC details", "b"], [1, "Credit bureau report", "b"], [1, "Read documents (OCR)", "a"],
+    [2, "Dedupe and negative list", "b"], [2, "Document check", "b"], [2, "Fraud signals", "a"],
+    [3, "Policy rules", "b"], [3, "Eligibility and FOIR", "b"],
+    [4, "Credit decision, straight-through or manual", "b"], [4, "Deviation approval", "b"], [4, "Summary for the underwriter", "a"],
+    [5, "Sanction letter", "b"], [5, "Key Fact Statement before acceptance", "b"], [5, "E-sign", "b"],
+    [6, "Repayment mandate (eNACH)", "b"], [6, "Pre-disbursement conditions", "b"],
+    [7, "Disbursal to the borrower's account", "b"], [7, "Loan booked in the LMS", "b"],
+    [8, "Welcome kit and repayment schedule", "b"], [8, "Hand-off to collections", "b"],
+  ];
+  const PRODUCTS = {
+    jlg: { add: [[0, "Group formation"], [2, "House visit"], [2, "CGT and GRT"], [2, "Group photo face check"], [3, "Household income assessment"], [3, "Repayments within 50% of household income"], [8, "Collection at centre meetings"]],
+           drop: ["Eligibility and FOIR", "Repayment mandate (eNACH)"] },
+    msme: { add: [[1, "GST returns and bank statements via Account Aggregator"], [2, "Business visit"], [4, "Cash-flow analysis", "a"]], drop: [] },
+    gold: { add: [[2, "Gold appraisal: purity and weight"], [3, "LTV within RBI's tiered cap"], [3, "Repayment capacity check above ₹2.5 lakh"], [6, "Pledge and vault custody"]],
+            drop: ["Eligibility and FOIR"] },
+    kcc: { add: [[2, "Land records check"], [3, "Scale of finance by crop"], [8, "Annual limit review"]], drop: [] },
+  };
+  const LENDERS = {
+    mfi: { add: [[3, "Lender-count check under industry guardrails"], [5, "Loan card in the borrower's language"]], drop: [] },
+    bank: { add: [[7, "Account opened in core banking"], [8, "Priority-sector classification"]], drop: [] },
+    lsp: { add: [[0, "Digital partner named to the borrower"], [5, "Cooling-off period"], [7, "No pass-through account"]], drop: [] },
+  };
+  const flow = document.getElementById("flow");
+  let before = new Set();
+  function render() {
+    // A Kisan Credit Card is a bank product, so the other lenders are not offered for it.
+    const kcc = document.querySelector("input[name=p]:checked").value === "kcc";
+    for (const el of document.querySelectorAll("input[name=l]")) if (el.value !== "bank") el.disabled = kcc;
+    if (kcc && !document.querySelector("input[name=l][value=bank]").checked) document.querySelector("input[name=l][value=bank]").checked = true;
+    document.getElementById("lend-note").hidden = !kcc;
+    const p = PRODUCTS[document.querySelector("input[name=p]:checked").value];
+    const l = LENDERS[document.querySelector("input[name=l]:checked").value];
+    const drop = new Set([...p.drop, ...l.drop]);
+    const steps = [
+      ...BASE.filter(([, n]) => !drop.has(n)).map(([s, n, k]) => ({ s, n, cls: k === "a" ? "ai" : "" })),
+      ...p.add.map(([s, n, k]) => ({ s, n, cls: k === "a" ? "ai prod" : "prod" })),
+      ...l.add.map(([s, n]) => ({ s, n, cls: "lend" })),
+    ];
+    const now = new Set(steps.map((x) => x.n));
+    flow.innerHTML = STAGES.map((name, i) => `<div class="stage"><h3><span>${i + 1}</span>${name}</h3><ul>${steps.filter((x) => x.s === i).map((x) => `<li class="${x.cls}${before.size && !before.has(x.n) ? " new" : ""}">${x.n}</li>`).join("")}</ul></div>`).join("");
+    before = now;
+    const n = (f) => steps.filter(f).length;
+    document.getElementById("tally").textContent = `${steps.length} steps: ${n((x) => !x.cls || x.cls === "ai")} that every loan has, ${n((x) => x.cls.includes("prod"))} from the product and ${n((x) => x.cls === "lend")} from the lender. ${drop.size ? `${drop.size === 1 ? "One standard step is" : `${drop.size} standard steps are`} switched off for this product.` : ""}`;
+  }
+  for (const el of document.querySelectorAll("input[name=p], input[name=l]")) el.addEventListener("change", render);
+  render();
+}
+</script>
+<section class="band dark" id="contact"><div class="wrap">
+  <h2>Get in touch</h2>
+  <p class="muted" style="margin-top:12px;max-width:40em">About a bank pilot, API access or a product role.</p>
+  <div class="contact"><p>Email <a href="mailto:raveendrareddyvallapureddy@gmail.com">raveendrareddyvallapureddy@gmail.com</a></p><p>GitHub <a href="https://github.com/raveendrareddyvallapureddy-bit">github.com/raveendrareddyvallapureddy-bit</a></p></div>
+  <h3 style="margin-top:44px">More products</h3>
+  <ul class="more"><li><a href="../bankvision/"><b>BankVision AI</b><span class="muted">Face checks for group lending</span></a></li><li><a href="../reguradar/"><b>ReguRadar India</b><span class="muted">RBI rules, answered as on a date</span></a></li><li><a href="../traincast/"><b>TrainCast Studio</b><span class="muted">Screen recordings to training videos</span></a></li><li><a href="../one-go/"><b>One-Go Product OS</b><span class="muted">From the meeting to the audit trail</span></a></li></ul>
+  <div class="foot muted"><p>&copy; 2026 Raveendra Reddy V.</p></div>
+</div></section>
+</body>
+</html>
