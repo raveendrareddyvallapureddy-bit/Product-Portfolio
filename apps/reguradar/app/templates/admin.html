@@ -44,6 +44,12 @@
   <button class="btn primary" type="submit">Create sign-in link</button>
 </form></details>
 
+<section class="card soft" style="margin-top:30px">
+  <h2>Backup</h2>
+  <p style="margin-top:6px">The server keeps a copy every night for 14 days. Download one now and then as well, so the library, reviews and accounts survive even if the server is lost.</p>
+  <a class="btn small" href="/admin/backup" style="margin-top:10px">Download a backup</a>
+</section>
+
 <div class="cols" style="margin-top:30px">
   <section><h2>Questions this week</h2>{% if usage %}<table class="tbl" style="margin-top:8px"><tbody>{% for r in usage %}<tr><td>{{ r.name }}<br><span class="small muted">{{ r.email }}</span></td><td style="width:5em">{{ r.n }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="muted" style="margin-top:6px">None yet.</p>{% endif %}</section>
   <section><h2>Activity</h2><table class="tbl" style="margin-top:8px"><tbody>{% for a in audit %}<tr><td class="small nowrap" style="width:7.5em">{{ a.at[:10]|short }}</td><td class="small">{{ a.name or 'System' }}: {{ a.action|replace('_',' ') }}{% if a.detail %} <span class="muted">{{ a.detail[:90] }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></section>

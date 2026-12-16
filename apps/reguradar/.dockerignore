@@ -1,0 +1,9 @@
+.venv
+data
+tests
+__pycache__
+.pytest_cache
+*.pyc
+Dockerfile
+README.md
+requirements-dev.txt

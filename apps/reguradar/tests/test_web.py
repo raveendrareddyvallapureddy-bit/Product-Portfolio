@@ -102,3 +102,12 @@ def test_ask_without_model_key(settings):
     login(c)
     r = c.post("/ask", data={"csrf": csrf(c, "/search"), "q": "Anything", "on": "2025-01-01"})
     assert "Answers aren&#39;t switched on yet" in r.text
+
+
+def test_admin_backup_download(client):
+    login(client)
+    r = client.get("/admin/backup")
+    assert r.status_code == 200 and r.content[:15] == b"SQLite format 3"
+    assert "reguradar-backup-" in r.headers["content-disposition"]
+    client.cookies.clear()
+    assert client.get("/admin/backup", follow_redirects=False).status_code == 303

@@ -1,0 +1,46 @@
+# ReguRadar India on one small server: the app, and Caddy in front for HTTPS.
+# Started by setup.sh; settings come from .env next to this file.
+name: products
+
+services:
+  reguradar:
+    build: ../../apps/reguradar
+    image: reguradar:local
+    restart: unless-stopped
+    environment:
+      DATA_DIR: /data
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+      DAILY_ASK_LIMIT: ${DAILY_ASK_LIMIT:-25}
+    volumes:
+      - ${DATA_ROOT:-/srv/products}/reguradar:/data
+    expose:
+      - "8000"
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  caddy:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    depends_on: [reguradar]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      REGURADAR_HOST: ${REGURADAR_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  caddy-data:
+  caddy-config:

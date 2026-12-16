@@ -1,0 +1,6 @@
+# Caddy gets and renews the HTTPS certificate on its own.
+{$REGURADAR_HOST} {
+	encode zstd gzip
+	reverse_proxy reguradar:8000
+	header -Server
+}

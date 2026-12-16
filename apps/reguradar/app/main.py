@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 import secrets
+import sqlite3
 import threading
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -11,7 +12,8 @@ from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from starlette.background import BackgroundTask
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -629,6 +631,23 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
                                                   "invite": invite, "for_email": for_email, "mailto": mailto}, user=u)
         finally:
             c.close()
+
+    @app.get("/admin/backup")
+    def admin_backup(request: Request):
+        c = con()
+        try:
+            u = need(request, c, "admin")
+            tmp = S.data_dir / f"download-{secrets.token_hex(6)}.db"
+            dst = sqlite3.connect(tmp)
+            try:
+                c.backup(dst)  # a consistent copy, even while people are using the app
+            finally:
+                dst.close()
+            db.audit(c, u["id"], "backup_downloaded")
+        finally:
+            c.close()
+        return FileResponse(tmp, filename=f"reguradar-backup-{today()}.db", media_type="application/octet-stream",
+                            background=BackgroundTask(lambda: tmp.unlink(missing_ok=True)))
 
     def base_url(request: Request) -> str:
         return str(request.base_url)

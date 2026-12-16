@@ -40,9 +40,10 @@ Open http://localhost:8000 and sign in with the admin email and password.
 | `ALLOW_FETCH` | `false` to accept uploads only. |
 | `SECURE_COOKIES` | `false` only for local http. |
 
-## Deploy on Render
+## Deploy
 
-`render.yaml` at the repository root describes one web service with a 1 GB disk in Singapore. In Render: **New**, then **Blueprint**, choose this repository, and fill in `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ANTHROPIC_API_KEY` when asked.
+- **Oracle Cloud, free:** see `deploy/oracle/README.md`. One Ubuntu server, one setup command, HTTPS included.
+- **Render, paid:** `render.yaml` at the repository root describes one web service with a 1 GB disk. In Render: **New**, then **Blueprint**, choose this repository, and fill in `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ANTHROPIC_API_KEY` when asked.
 
 ## Limits of this pilot
 
