@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Admin | ReguRadar India{% endblock %}
+{% block main %}
+<h1>Admin</h1>
+{% if invite %}
+<div class="note" role="status" style="margin-top:16px">
+  <p><b>Sign-in link for {{ for_email }}.</b> It's shown once and works for seven days. Send it by email.</p>
+  <div class="copybox" style="margin-top:8px"><input type="text" readonly value="{{ invite }}" id="invite" aria-label="Sign-in link"><button class="btn small" type="button" data-copy="invite">Copy</button>
+  <a class="btn small" href="{{ mailto }}">Open email</a></div>
+</div>
+{% endif %}
+
+<h2 style="margin-top:22px">Access requests</h2>
+{% if reqs %}
+<div class="scroll"><table class="tbl" style="margin-top:8px"><thead><tr><th>Who</th><th>Why</th><th>Decision</th></tr></thead><tbody>
+{% for r in reqs %}<tr>
+  <td><b>{{ r.name }}</b><br><span class="small">{{ r.email }}</span><br><span class="small muted">{{ r.org }}{% if r.role_title %}, {{ r.role_title }}{% endif %} · {{ r.created_at[:10]|short }}</span></td>
+  <td class="small">{{ r.reason or '—' }}</td>
+  <td><form method="post" action="/admin/requests/{{ r.id }}" class="row"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <select name="role" aria-label="Role"><option value="viewer">Viewer</option><option value="analyst">Analyst</option><option value="admin">Admin</option></select>
+    <button class="btn primary small" name="action" value="approve" type="submit">Approve</button><button class="btn small" name="action" value="decline" type="submit">Decline</button></form></td>
+</tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="muted" style="margin-top:6px">No requests waiting.</p>{% endif %}
+
+<h2 style="margin-top:30px">People</h2>
+<div class="scroll"><table class="tbl" style="margin-top:8px"><thead><tr><th>Who</th><th>Role, status and daily questions</th><th>Last sign-in</th></tr></thead><tbody>
+{% for t in users %}<tr>
+  <td><b>{{ t.name }}</b><br><span class="small">{{ t.email }}</span>{% if t.org %}<br><span class="small muted">{{ t.org }}</span>{% endif %}</td>
+  <td><form method="post" action="/admin/users/{{ t.id }}" class="row"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <select name="role" aria-label="Role">{% for r in ('viewer','analyst','admin') %}<option value="{{ r }}"{% if t.role == r %} selected{% endif %}>{{ r|capitalize }}</option>{% endfor %}</select>
+    <select name="status" aria-label="Status">{% for s in ('active','invited','disabled') %}<option value="{{ s }}"{% if t.status == s %} selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}</select>
+    <input type="number" name="daily_limit" min="0" max="500" value="{{ t.daily_limit if t.daily_limit is not none else '' }}" placeholder="{{ limit }}" aria-label="Daily questions" style="width:6em">
+    <button class="btn small" type="submit">Save</button>
+    <button class="btn small" type="submit" name="action" value="invite">New sign-in link</button></form></td>
+  <td class="small nowrap">{{ t.last_login[:10]|short if t.last_login else 'Never' }}</td>
+</tr>{% endfor %}</tbody></table></div>
+
+<details style="margin-top:18px"><summary><b>Add someone directly</b></summary>
+<form method="post" action="/admin/users" class="row" style="margin-top:10px"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <div style="flex:1 1 180px"><label for="an">Name</label><input type="text" id="an" name="name" required maxlength="120"></div>
+  <div style="flex:1 1 220px"><label for="ae">Email</label><input type="email" id="ae" name="email" required maxlength="200"></div>
+  <div style="flex:1 1 180px"><label for="ao">Organisation</label><input type="text" id="ao" name="org" maxlength="200"></div>
+  <div style="flex:0 1 140px"><label for="ar">Role</label><select id="ar" name="role"><option value="viewer">Viewer</option><option value="analyst">Analyst</option><option value="admin">Admin</option></select></div>
+  <button class="btn primary" type="submit">Create sign-in link</button>
+</form></details>
+
+<div class="cols" style="margin-top:30px">
+  <section><h2>Questions this week</h2>{% if usage %}<table class="tbl" style="margin-top:8px"><tbody>{% for r in usage %}<tr><td>{{ r.name }}<br><span class="small muted">{{ r.email }}</span></td><td style="width:5em">{{ r.n }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="muted" style="margin-top:6px">None yet.</p>{% endif %}</section>
+  <section><h2>Activity</h2><table class="tbl" style="margin-top:8px"><tbody>{% for a in audit %}<tr><td class="small nowrap" style="width:7.5em">{{ a.at[:10]|short }}</td><td class="small">{{ a.name or 'System' }}: {{ a.action|replace('_',' ') }}{% if a.detail %} <span class="muted">{{ a.detail[:90] }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></section>
+</div>
+{% endblock %}

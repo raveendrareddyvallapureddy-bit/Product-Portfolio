@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Sign in | ReguRadar India{% endblock %}
+{% block main %}
+<div style="max-width:420px">
+  <h1>Sign in</h1>
+  {% if error %}<div class="note err" role="alert" style="margin-top:16px">{{ error }}</div>{% endif %}
+  <form method="post" action="/login" style="margin-top:18px">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="{{ next }}">
+    <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" required autocomplete="username"></div>
+    <div class="field"><label for="password">Password</label><input type="password" id="password" name="password" required autocomplete="current-password"></div>
+    <button class="btn primary" type="submit">Sign in</button>
+  </form>
+  <p class="small muted" style="margin-top:18px">No account yet? <a href="/#request">Request access</a>. Forgotten your password? Ask the administrator for a new sign-in link.</p>
+</div>
+{% endblock %}

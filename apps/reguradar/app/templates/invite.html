@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Set your password | ReguRadar India{% endblock %}
+{% block main %}
+<div style="max-width:440px">
+{% if ok %}
+  <h1>Welcome, {{ row.name }}</h1>
+  <p class="muted" style="margin-top:8px">Set a password for {{ row.email }}.</p>
+  {% if error %}<div class="note err" role="alert" style="margin-top:16px">{{ error }}</div>{% endif %}
+  <form method="post" action="/invite/{{ token }}" style="margin-top:18px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="field"><label for="password">Password</label><input type="password" id="password" name="password" required minlength="12" autocomplete="new-password"></div>
+    <div class="field"><label for="password2">Password again</label><input type="password" id="password2" name="password2" required minlength="12" autocomplete="new-password"></div>
+    <p class="small muted" style="margin-bottom:14px">At least 12 characters, with upper and lower case letters and a number.</p>
+    <button class="btn primary" type="submit">Set password and sign in</button>
+  </form>
+{% else %}
+  <h1>This link has expired</h1>
+  <p style="margin-top:12px">Sign-in links work once and for seven days. Ask the administrator for a new one.</p>
+{% endif %}
+</div>
+{% endblock %}

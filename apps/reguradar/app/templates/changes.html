@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Changes | ReguRadar India{% endblock %}
+{% block main %}
+<h1>What changed between two dates</h1>
+<form method="get" class="row" style="margin-top:18px">
+  <div><label for="frm">From</label><input type="date" id="frm" name="frm" value="{{ frm }}"></div>
+  <div><label for="to">To</label><input type="date" id="to" name="to" value="{{ to }}"></div>
+  <button class="btn" type="submit">Show changes</button>
+</form>
+<p class="meta">After {{ frm|nice }}, up to and including {{ to|nice }}. Only approved dates and repeals count.</p>
+{% set nothing = not (ch.started or ch.stopped or ch.provisions or ch.amended) %}
+{% if nothing %}<div class="note warn">Nothing in the library started, stopped or changed in this period.</div>{% endif %}
+<div class="cols">
+  {% if ch.started %}<section><h2>Started to apply</h2><table class="tbl" style="margin-top:8px"><tbody>{% for r in ch.started %}<tr><td style="width:9em">{{ r.d|nice }}</td><td><a href="/doc/{{ r.id }}?on={{ to }}">{{ r.title }}</a></td></tr>{% endfor %}</tbody></table></section>{% endif %}
+  {% if ch.stopped %}<section><h2>Stopped applying</h2><table class="tbl" style="margin-top:8px"><tbody>{% for r in ch.stopped %}<tr><td style="width:9em">{{ r.d|nice }}</td><td><a href="/doc/{{ r.id }}?on={{ frm }}">{{ r.title }}</a><br><span class="small muted">Replaced by <a href="/doc/{{ r.by_id }}?on={{ to }}">{{ r.by_title }}</a></span></td></tr>{% endfor %}</tbody></table></section>{% endif %}
+  {% if ch.provisions %}<section><h2>Provisions that started</h2><table class="tbl" style="margin-top:8px"><tbody>{% for r in ch.provisions %}<tr><td style="width:9em">{{ r.d|nice }}</td><td>Para {{ r.para_label }} of <a href="/doc/{{ r.id }}?on={{ to }}">{{ r.title }}</a></td></tr>{% endfor %}</tbody></table></section>{% endif %}
+  {% if ch.amended %}<section><h2>Amended</h2><table class="tbl" style="margin-top:8px"><tbody>{% for r in ch.amended %}<tr><td style="width:9em">{{ r.d|nice }}</td><td><a href="/doc/{{ r.id }}?on={{ to }}">{{ r.title }}</a><br><span class="small muted">by <a href="/doc/{{ r.by_id }}?on={{ to }}">{{ r.by_title }}</a></span></td></tr>{% endfor %}</tbody></table></section>{% endif %}
+</div>
+{% endblock %}

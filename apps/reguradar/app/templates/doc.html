@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ d.title }} | ReguRadar India{% endblock %}
+{% block main %}
+<div class="dochead">
+  <div>
+    <p class="muted small">{{ d.kind }}{% if d.status != 'active' %} · hidden from viewers{% endif %}</p>
+    <h1 style="margin-top:4px">{{ d.title }}</h1>
+    <dl class="facts">
+      {% if d.rbi_ref %}<dt>Reference</dt><dd>{{ d.rbi_ref }}</dd>{% endif %}
+      {% if d.dept_ref %}<dt>Circular no.</dt><dd>{{ d.dept_ref }}</dd>{% endif %}
+      <dt>Issued</dt><dd>{{ d.issued_on|nice }}</dd>
+      <dt>Applies from</dt><dd>{{ (d.effective_from or d.issued_on)|nice }}</dd>
+      <dt>Source</dt><dd>{% if d.source_url %}<a href="{{ d.source_url }}" rel="noopener noreferrer" target="_blank">RBI website</a>{% else %}Uploaded file{% endif %}</dd>
+      {% if d.note %}<dt>Note</dt><dd>{{ d.note }}</dd>{% endif %}
+    </dl>
+  </div>
+  <div class="card soft">
+    <form method="get" class="row" style="margin-bottom:12px"><div style="flex:1"><label for="on">As on</label><input type="date" id="on" name="on" value="{{ on }}"></div><button class="btn small" type="submit">Check</button></form>
+    <p><span class="pill {{ st.state }}">{{ st.label }}</span> on {{ on|nice }}</p>
+    {% if st.by %}<p class="small" style="margin-top:8px">{{ 'Replaced' if st.state == 'replaced' else 'To be replaced' }} on {{ st.until|nice }} by <a href="/doc/{{ st.by[0] }}?on={{ on }}">{{ st.by[1] }}</a></p>{% endif %}
+    {% if timeline %}<ul class="tl">{% for e in timeline %}<li><b>{{ e.date|nice }}</b>{{ e.what }}{% if e.doc %} <a href="/doc/{{ e.doc[0] }}?on={{ on }}">{{ e.doc[1] }}</a>{% elif e.ref %} {{ e.ref }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+  </div>
+</div>
+
+{% if user.role in ('analyst','admin') %}
+<details style="margin-top:22px"><summary><b>Edit details or re-check links</b></summary>
+  <form method="post" action="/doc/{{ d.id }}/edit" class="row" style="margin-top:12px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div style="flex:3 1 280px"><label for="t">Title</label><input type="text" id="t" name="title" value="{{ d.title }}" maxlength="240"></div>
+    <div style="flex:1 1 140px"><label for="k">Kind</label><input type="text" id="k" name="kind" value="{{ d.kind }}" maxlength="40"></div>
+    <div style="flex:1 1 150px"><label for="i">Issued</label><input type="date" id="i" name="issued_on" value="{{ d.issued_on or '' }}"></div>
+    <div style="flex:1 1 140px"><label for="s">Show to viewers</label><select id="s" name="status"><option value="active"{% if d.status == 'active' %} selected{% endif %}>Yes</option><option value="hidden"{% if d.status != 'active' %} selected{% endif %}>No, hide it</option></select></div>
+    <button class="btn" type="submit">Save</button>
+  </form>
+  <form method="post" action="/doc/{{ d.id }}/rerun" style="margin-top:10px"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small" type="submit">Look for start dates and repeals again</button></form>
+</details>
+{% endif %}
+
+{% if links %}
+<h2 style="margin-top:30px">Links to other instructions</h2>
+<div class="scroll"><table class="tbl" style="margin-top:8px">
+  <thead><tr><th>What</th><th>Instruction</th><th>Date</th><th>Status</th></tr></thead>
+  <tbody>{% for l in links %}<tr>
+    <td>{% if l.kind == 'provision_from' %}Para {{ l.para_label }} starts{% elif l.from_doc == d.id %}{{ KIND_LABEL[l.kind] }}{% else %}{{ 'Repealed by' if l.kind == 'repeals' else 'Amended by' }}{% endif %}</td>
+    <td>{% if l.from_doc != d.id %}<a href="/doc/{{ l.from_doc }}?on={{ on }}">{{ l.from_title }}</a>{% elif l.to_doc %}<a href="/doc/{{ l.to_doc }}?on={{ on }}">{{ l.to_title }}</a>{% else %}{{ l.to_ref or '—' }}{% endif %}</td>
+    <td>{{ l.on_date|nice }}</td>
+    <td>{{ 'Approved' if l.status == 'approved' else 'Waiting for review' }}{% if l.evidence_start is not none and l.from_doc == d.id %} · <a href="/doc/{{ d.id }}?on={{ on }}&amp;hl={{ l.evidence_start }}-{{ l.evidence_end }}#ev">source</a>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+
+<section class="paras" aria-label="Text">
+  {% set ns = namespace(ev=false) %}
+  {% for p in paras %}
+  <div class="para{% if p.is_heading %} h{% endif %}{% if target == p.id %} target{% endif %}" id="p{{ p.id }}">
+    <span class="n">{{ p.label or '' }}</span>
+    <div class="t">{% for kind, text in p.parts %}{% if kind == 'mark' %}<mark{% if not ns.ev %} id="ev"{% set ns.ev = true %}{% endif %}>{{ text }}</mark>{% else %}{{ text }}{% endif %}{% endfor %}
+      {% if p.waits %}<span class="waits">Not yet in force on {{ on|nice }}: starts {{ p.waits|nice }}</span>{% endif %}</div>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

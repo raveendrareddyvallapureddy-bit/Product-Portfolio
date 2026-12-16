@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ 'Page not found' if code == 404 else 'Not allowed' if code == 403 else 'Something went wrong' }}</h1>
+<p style="margin-top:12px">{{ message }}</p>
+<p style="margin-top:18px"><a href="/">Go to the start</a></p>
+{% endblock %}

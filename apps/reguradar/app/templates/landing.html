@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block hero %}
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Which RBI instructions applied on that date?</h1>
+    <p class="lede">ReguRadar keeps RBI's instructions with the dates they started and stopped applying. Ask a question as on any date and the answer cites the exact paragraph it comes from. Anything without a citation is left out.</p>
+    <ul>
+      <li>Search instructions as they stood on any date, with provisions that hadn't started yet marked.</li>
+      <li>See what started or stopped applying between two dates.</li>
+      <li>Ask in plain English; every sentence of the answer points to its source paragraph.</li>
+      <li>Analysts approve every repeal and start date before it changes an answer.</li>
+    </ul>
+    <p class="small" style="color:var(--on-muted);margin-top:22px">{{ n_docs }} instruction{{ '' if n_docs == 1 else 's' }} in the library. Access is by request while I run it as a pilot.</p>
+  </div>
+  <div class="card" id="request">
+    <h2 style="margin-bottom:12px">Request access</h2>
+    {% if errors %}<div class="note err" role="alert">{% for e in errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    <form method="post" action="/request-access">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="field"><label for="name">Name</label><input type="text" id="name" name="name" required maxlength="120" value="{{ (form or {}).get('name','') }}" autocomplete="name"></div>
+      <div class="field"><label for="email">Work email</label><input type="email" id="email" name="email" required maxlength="200" value="{{ (form or {}).get('email','') }}" autocomplete="email"></div>
+      <div class="field"><label for="org">Organisation</label><input type="text" id="org" name="org" required maxlength="300" value="{{ (form or {}).get('org','') }}" autocomplete="organization"></div>
+      <div class="field"><label for="role_title">Your role <span class="muted">(optional)</span></label><input type="text" id="role_title" name="role_title" maxlength="300" value="{{ (form or {}).get('role_title','') }}"></div>
+      <div class="field"><label for="reason">What would you use it for? <span class="muted">(optional)</span></label><textarea id="reason" name="reason" maxlength="300">{{ (form or {}).get('reason','') }}</textarea></div>
+      <div hidden><label for="website">Leave this empty</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
+      <button class="btn primary" type="submit" style="width:100%">Request access</button>
+      <p class="small muted" style="margin-top:10px">I review each request and send a sign-in link by email. Already have an account? <a href="/login">Sign in</a>.</p>
+    </form>
+  </div>
+</div></section>
+{% endblock %}
+{% block main %}
+<div class="cols">
+  <div><h2>Why dates matter</h2><p style="margin-top:10px">RBI consolidates, amends and repeals instructions all the time, and parts of a direction can start on different dates. When an auditor asks about a loan sanctioned two years ago, the question is what applied then, not what applies today.</p></div>
+  <div><h2>What you'll see</h2><p style="margin-top:10px">Every answer lists the instructions it drew on, the paragraph numbers and a link to the paragraph. The library shows where each instruction came from on RBI's site, and its history: what it replaced and what replaced it.</p></div>
+</div>
+{% endblock %}

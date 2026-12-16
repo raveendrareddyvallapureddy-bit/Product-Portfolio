@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ (q ~ ' | ') if q else '' }}Search | ReguRadar India{% endblock %}
+{% block main %}
+<h1>Search and ask</h1>
+<form class="qform" method="get" action="/search" style="margin-top:18px" id="qform">
+  <div class="q"><label for="q">Question or words to find</label><input type="text" id="q" name="q" value="{{ q }}" maxlength="600" placeholder="For example: can a loan be disbursed through the partner's account?"></div>
+  <div><label for="on">As on</label><input type="date" id="on" name="on" value="{{ on }}" min="1990-01-01" max="2099-12-31"></div>
+  <button class="btn" type="submit">Search</button>
+  <button class="btn primary" type="submit" formmethod="post" formaction="/ask" {% if not model_ready %}disabled title="The server has no model key yet"{% endif %}>Ask</button>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+</form>
+<p class="meta">{{ n_in_force }} of {{ n_docs }} instruction{{ '' if n_docs == 1 else 's' }} in the library applied on {{ on|nice }}.
+  {% if model_ready %}Questions left today: {{ left }}.{% else %}Answers are off until the server has a model key; search works.{% endif %}
+  Search and Ask both look only at what applied on that date.</p>
+
+{% if ask_error %}<div class="note warn" role="alert">{{ ask_error }}</div>{% endif %}
+
+{% if answer %}
+  {% if answer.removed %}<div class="note warn">Removed before the question was sent: {{ answer.removed|join(', ') }}.</div>{% endif %}
+  {% if answer.outcome == 'ok' %}
+  <section class="answer" aria-label="Answer">
+    {% for s in answer.sentences %}<p>{{ s.text }}{% for c in s.cites %}<a class="cite" href="#{{ c }}">{{ c[1:] }}</a>{% endfor %}</p>{% endfor %}
+    {% if answer.gaps %}<p class="muted small" style="margin-top:12px">Not covered by these instructions: {{ answer.gaps }}</p>{% endif %}
+    {% if answer.dropped %}<p class="muted small" style="margin-top:6px">{{ answer.dropped }} sentence{{ '' if answer.dropped == 1 else 's' }} without a valid citation {{ 'was' if answer.dropped == 1 else 'were' }} left out.</p>{% endif %}
+  </section>
+  <h2>Sources</h2>
+  {% else %}
+  <div class="note warn"><p><b>No supported answer.</b> {{ answer.gaps or "The instructions in force on this date don't answer this question." }}</p></div>
+  {% if answer.passages %}<h2>Closest paragraphs</h2>{% endif %}
+  {% endif %}
+  {% for p in answer.passages %}
+  <article class="passage" id="{{ p.ref }}">
+    <p class="src"><b>{{ p.ref[1:] }}</b> &nbsp;<a href="/doc/{{ p.did }}?on={{ on }}&amp;p={{ p.pid }}#p{{ p.pid }}">{{ p.title }}</a>{% if p.label %}, para {{ p.label }}{% endif %}</p>
+    <p>{{ p.text }}</p>
+  </article>
+  {% endfor %}
+{% elif searched %}
+  {% if groups %}
+  <p class="muted small">{{ n_hits }} matching paragraph{{ '' if n_hits == 1 else 's' }} in {{ groups|length }} instruction{{ '' if groups|length == 1 else 's' }}.</p>
+  {% for g in groups %}
+  <section class="group">
+    <h3><a href="/doc/{{ g.did }}?on={{ on }}">{{ g.title }}</a></h3>
+    {% for h in g.hits %}
+    <div class="hit">
+      <a class="lab" href="/doc/{{ g.did }}?on={{ on }}&amp;p={{ h.pid }}#p{{ h.pid }}">{{ ('Para ' ~ h.label) if h.label else (h.heading or 'Paragraph') }}</a>
+      {% if h.waits_until %}<span class="wait">&nbsp;Not yet in force: starts {{ h.waits_until|nice }}</span>{% endif %}
+      <p>{{ h.snippet|safe }}</p>
+    </div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+  {% else %}
+  <div class="note warn">Nothing that applied on {{ on|nice }} matches. Try other words, or another date.</div>
+  {% endif %}
+{% elif n_docs == 0 %}
+  <div class="note warn">The library is empty. {% if user.role in ('analyst','admin') %}<a href="/library">Add instructions</a> to start.{% else %}The administrator is adding instructions.{% endif %}</div>
+{% endif %}
+{% endblock %}

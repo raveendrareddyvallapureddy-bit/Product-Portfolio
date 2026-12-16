@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Review | ReguRadar India{% endblock %}
+{% block main %}
+<h1>Review links</h1>
+<p class="meta">Start dates, provisions with their own dates, repeals and amendments that ReguRadar found. Nothing here changes an answer until you approve it.{% if doc %} Showing one instruction. <a href="/review">Show all</a>.{% endif %}</p>
+{% if new is not none %}<div class="note" role="status">{{ new }} new link{{ '' if new == 1 else 's' }} proposed.{% if note %} {{ note }}{% endif %}</div>{% endif %}
+{% if err %}<div class="note err" role="alert">{{ err }}</div>{% endif %}
+
+{% if not items %}<div class="note">Nothing waiting for review.</div>{% endif %}
+{% for it in items %}{% set l = it.l %}
+<section class="prop">
+  <div>
+    <p class="kind">{% if l.kind == 'provision_from' %}Para {{ l.para_label }} starts on its own date{% elif l.kind == 'effective_from' %}Starts to apply{% else %}{{ KIND_LABEL[l.kind] }}{% if l.to_doc %} <a href="/doc/{{ l.to_doc }}">{{ l.to_title }}</a>{% else %} {{ l.to_ref }}{% endif %}{% endif %}</p>
+    <p class="small muted">In <a href="/doc/{{ l.from_doc }}{% if l.evidence_start is not none %}?hl={{ l.evidence_start }}-{{ l.evidence_end }}#ev{% endif %}">{{ l.from_title }}</a> · found by {{ {'rule':'text rules','model':'the model','analyst':'an analyst'}[l.source] }}{% if l.confidence %}, confidence {{ '%.0f'|format(l.confidence * 100) }}%{% endif %}</p>
+    {% if it.evidence %}<blockquote>{{ it.evidence }}</blockquote>{% endif %}
+  </div>
+  <div>
+    <form method="post" action="/review/{{ l.id }}" class="row">
+      <input type="hidden" name="csrf" value="{{ csrf }}">{% if doc %}<input type="hidden" name="doc" value="{{ doc }}">{% endif %}
+      <div style="flex:1 1 150px"><label for="d{{ l.id }}">Takes effect</label><input type="date" id="d{{ l.id }}" name="on_date" value="{{ l.on_date or '' }}"></div>
+      {% if l.kind in ('repeals','amends') %}
+      <div style="flex:2 1 220px"><label for="t{{ l.id }}">Which instruction</label>
+        <select id="t{{ l.id }}" name="to_doc"><option value="">{{ 'Not in the library yet' if not l.to_doc else '' }}</option>{% for d in docs %}{% if d.id != l.from_doc %}<option value="{{ d.id }}"{% if d.id == l.to_doc %} selected{% endif %}>{{ d.title[:80] }}{% if d.issued_on %} ({{ d.issued_on[:4] }}){% endif %}</option>{% endif %}{% endfor %}</select></div>
+      {% endif %}
+      <button class="btn primary small" type="submit" name="action" value="approve">Approve</button>
+      <button class="btn small" type="submit" name="action" value="reject">Reject</button>
+    </form>
+    {% if l.kind in ('repeals','amends') and not l.to_doc %}<p class="small muted" style="margin-top:6px">You can approve it now and point it at the instruction once it's added; until then it doesn't change any date query.</p>{% endif %}
+  </div>
+</section>
+{% endfor %}
+
+<details style="margin-top:30px"><summary><b>Add a link by hand</b></summary>
+<form method="post" action="/review-new" style="margin-top:12px">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="row">
+    <div style="flex:1 1 170px"><label for="nk">What</label><select id="nk" name="kind"><option value="repeals">Repeals</option><option value="amends">Amends</option><option value="effective_from">Starts to apply</option><option value="provision_from">A provision starts</option></select></div>
+    <div style="flex:2 1 240px"><label for="nf">This instruction</label><select id="nf" name="from_doc">{% for d in docs %}<option value="{{ d.id }}">{{ d.title[:80] }}</option>{% endfor %}</select></div>
+    <div style="flex:2 1 240px"><label for="nt">Repeals or amends <span class="muted">(if that's the link)</span></label><select id="nt" name="to_doc"><option value="">—</option>{% for d in docs %}<option value="{{ d.id }}">{{ d.title[:80] }}</option>{% endfor %}</select></div>
+    <div style="flex:1 1 110px"><label for="np">Para <span class="muted">(provision)</span></label><input type="text" id="np" name="para_label" maxlength="20"></div>
+    <div style="flex:1 1 150px"><label for="nd">Date</label><input type="date" id="nd" name="on_date" required></div>
+  </div>
+  <div class="field" style="margin-top:10px"><label for="nn">Note <span class="muted">(where you found it)</span></label><input type="text" id="nn" name="note" maxlength="500"></div>
+  <button class="btn primary" type="submit">Add and approve</button>
+</form>
+</details>
+
+{% if recent %}
+<h2 style="margin-top:34px">Recent decisions</h2>
+<div class="scroll"><table class="tbl" style="margin-top:8px"><tbody>{% for r in recent %}<tr>
+  <td class="small" style="width:7em">{{ 'Approved' if r.status == 'approved' else 'Rejected' }}</td>
+  <td class="small">{% if r.kind == 'provision_from' %}Para {{ r.para_label }} of {{ r.from_title }}{% else %}{{ r.from_title }} · {{ KIND_LABEL[r.kind] | lower }}{% if r.to_title %} {{ r.to_title }}{% elif r.to_ref %} {{ r.to_ref }}{% endif %}{% endif %}</td>
+  <td class="small" style="width:9em">{{ r.on_date|nice }}</td><td class="small muted" style="width:9em">{{ r.reviewer or '' }}</td>
+</tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endblock %}

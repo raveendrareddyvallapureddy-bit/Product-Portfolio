@@ -13,7 +13,7 @@ Product pages and portfolio of Raveendra Reddy V., product manager in lending te
 | `/traincast/` | TrainCast Studio: screen recordings to training videos in six languages |
 | `/one-go/` | One-Go Product OS: from the meeting to the audit trail, on a laptop or inside a bank |
 
-This repository is the website only. It is plain HTML, CSS and JavaScript with no build step needed to serve it.
+The website is plain HTML, CSS and JavaScript with no build step. `apps/reguradar/` holds the ReguRadar India web app, which runs on Render from `render.yaml`; see its README.
 
 The BankVision AI demo runs entirely in the visitor's browser with ONNX Runtime Web; photos are never uploaded. Open components: YuNet (MIT) and SFace (Apache-2.0) from OpenCV Zoo, ONNX Runtime Web (MIT); licence texts are in `bankvision/licenses/`. The model is under evaluation and not approved for lending decisions. Sample photos show synthetic people.
 

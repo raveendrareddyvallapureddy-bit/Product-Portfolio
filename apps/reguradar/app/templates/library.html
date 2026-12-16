@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Library | ReguRadar India{% endblock %}
+{% block main %}
+<h1>Library</h1>
+<p class="meta">Every instruction ReguRadar knows about, with whether it applies today ({{ today|nice }}).</p>
+{% if msg %}<div class="note" role="status">{{ msg }}{% if new_doc and user.role in ('analyst','admin') %} <a href="/review?doc={{ new_doc }}">Review its links</a>.{% endif %}</div>{% endif %}
+{% if err %}<div class="note err" role="alert">{{ err }}</div>{% endif %}
+
+{% if user.role in ('analyst','admin') %}
+<section class="card soft" style="margin-bottom:26px">
+  <h2>Add an instruction</h2>
+  <form method="post" action="/library/add" enctype="multipart/form-data" style="margin-top:12px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="row">
+      <div style="flex:2 1 320px"><label for="url">Link to the RBI page or PDF</label><input type="url" id="url" name="url" placeholder="https://www.rbi.org.in/…" {% if not allow_fetch %}disabled{% endif %}></div>
+      <div style="flex:1 1 240px"><label for="file">or upload the PDF or saved page</label><input type="file" id="file" name="file" accept=".pdf,.html,.htm,application/pdf,text/html"></div>
+      <button class="btn primary" type="submit">Add</button>
+    </div>
+    <p class="small muted" style="margin-top:8px">ReguRadar reads the text, splits it into numbered paragraphs and proposes start dates and repeals for you to review. If RBI's site doesn't return the document, download the PDF and upload it.</p>
+  </form>
+  {% if user.role == 'admin' %}
+  <form method="post" action="/library/starter" style="margin-top:16px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p class="small"><b>Starter set:</b> {% for s in starter %}{{ s.title }}{{ '; ' if not loop.last else '.' }}{% endfor %}</p>
+    <button class="btn small" type="submit" style="margin-top:8px" {% if not allow_fetch %}disabled{% endif %}>Fetch the starter set</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if docs %}
+<div class="scroll"><table class="tbl">
+  <thead><tr><th>Instruction</th><th>Issued</th><th>Applies from</th><th>Today</th>{% if user.role in ('analyst','admin') %}<th>To review</th>{% endif %}</tr></thead>
+  <tbody>{% for x in docs %}<tr>
+    <td><a href="/doc/{{ x.d.id }}">{{ x.d.title }}</a><br><span class="small muted">{{ x.d.kind }}{% if x.d.dept_ref %} · {{ x.d.dept_ref }}{% endif %} · {{ x.d.n_paras }} paragraphs</span></td>
+    <td>{{ x.d.issued_on|nice }}</td><td>{{ (x.d.effective_from or x.d.issued_on)|nice }}</td>
+    <td><span class="pill {{ x.st.state }}">{{ x.st.label }}</span></td>
+    {% if user.role in ('analyst','admin') %}<td>{% if x.d.n_prop %}<a href="/review?doc={{ x.d.id }}">{{ x.d.n_prop }}</a>{% else %}—{% endif %}</td>{% endif %}
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}
+<div class="note warn">No instructions yet.</div>
+{% endif %}
+
+{% if runs %}
+<h2 style="margin-top:34px">Recent additions</h2>
+<div class="scroll"><table class="tbl" style="margin-top:8px"><tbody>{% for r in runs %}<tr>
+  <td style="width:10em" class="small nowrap">{{ r.at[:10]|short }} {{ r.at[11:16] }} UTC</td>
+  <td class="small" style="overflow-wrap:anywhere">{{ r.source }}</td>
+  <td class="small"><b>{{ {'added':'Added','duplicate':'Already there','failed':'Failed'}[r.outcome] }}</b> {{ r.message }}{% if r.document_id %} <a href="/doc/{{ r.document_id }}">Open</a>{% endif %}</td>
+</tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endblock %}
