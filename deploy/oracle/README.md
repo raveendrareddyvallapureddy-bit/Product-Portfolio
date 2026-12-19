@@ -17,6 +17,7 @@ Menu → **Compute** → **Instances** → **Create instance**.
 - **Shape:** Change shape → **Ampere** → `VM.Standard.A1.Flex`, **1 OCPU, 6 GB memory**. This stays inside the free allowance and leaves room for the other apps later.
 - **Networking:** keep the new virtual cloud network and public subnet, with a public IPv4 address assigned.
 - **SSH keys:** **Generate a key pair for me** → **Save private key**.
+- **No laptop?** Under **Show advanced options** → **Management** → **Initialization script**, choose **Paste cloud-init script** and paste all of [`startup-script.sh`](startup-script.sh), with your own admin password typed in. The server then sets itself up: skip steps 4 and 5 and open `https://reguradar.<public IP with dashes>.sslip.io` about ten minutes after step 3. Change the password on the Account page after you first sign in.
 
 Click **Create**. If Oracle says it's out of capacity, try another availability domain, or try again later.
 

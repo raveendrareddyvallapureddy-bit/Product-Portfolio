@@ -2,6 +2,9 @@
 # One-time setup of ReguRadar India on a fresh Ubuntu server, such as an Oracle Cloud Always Free
 # Ampere A1 instance. Run it as:  sudo bash setup.sh
 # Safe to run again: it keeps existing settings and data.
+#
+# Unattended (Oracle's "Initialization script" box, see startup-script.sh): set RR_ADMIN_EMAIL and
+# RR_ADMIN_PASSWORD, and optionally RR_ANTHROPIC_API_KEY and RR_HOST, and nothing is asked.
 set -euo pipefail
 
 REPO="https://github.com/raveendrareddyvallapureddy-bit/Product-Portfolio.git"
@@ -21,9 +24,18 @@ say "Installing Docker, git and the firewall tools (2 to 4 minutes)"
 export DEBIAN_FRONTEND=noninteractive
 echo "iptables-persistent iptables-persistent/autosave_v4 boolean false" | debconf-set-selections
 echo "iptables-persistent iptables-persistent/autosave_v6 boolean false" | debconf-set-selections
-apt-get update -y -q
-apt-get install -y -q ca-certificates curl git openssl docker.io docker-compose-v2 iptables-persistent >/dev/null
+# On a brand-new server the system may still be installing its own updates: wait for it.
+APT=(apt-get -o DPkg::Lock::Timeout=900)
+"${APT[@]}" update -y -q
+"${APT[@]}" install -y -q ca-certificates curl git openssl docker.io docker-compose-v2 iptables-persistent >/dev/null
 systemctl enable --now docker >/dev/null
+
+# Small servers (the 1 GB AMD micro shape) need swap for the first build.
+if (( $(awk '/MemTotal/ {print $2}' /proc/meminfo) < 3000000 )) && [[ -z $(swapon --show --noheadings) ]]; then
+  say "Adding 2 GB of swap (small server)"
+  fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
+  grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >>/etc/fstab
+fi
 
 say "Opening ports 80 and 443 on the server's own firewall"
 # Oracle's Ubuntu images reject everything except SSH. Add web traffic just after the SSH rule,
@@ -53,16 +65,31 @@ ENV_FILE="$DIR/$HERE_REL/.env"
 if [[ -f $ENV_FILE ]]; then
   say "Keeping the settings from the earlier setup ($ENV_FILE)"
 else
-  say "A few questions"
+  UNATTENDED=""
+  [[ -n ${RR_ADMIN_EMAIL:-} || -n ${RR_ADMIN_PASSWORD:-} ]] && UNATTENDED=1
+  if [[ -n $UNATTENDED ]]; then say "Using the settings from the startup script"; else say "A few questions"; fi
   IP="$(curl -4 -fsS --max-time 10 https://api.ipify.org || curl -4 -fsS --max-time 10 https://ifconfig.me || true)"
   [[ -n $IP ]] || die "Couldn't find this server's public IP address. Check that the instance has a public IPv4 address."
   DEFAULT_HOST="reguradar.${IP//./-}.sslip.io"
   echo "This server's public address is $IP."
-  echo "Without a domain of your own, ReguRadar can use $DEFAULT_HOST (free, works at once)."
-  HOST="$(ask "Web address for ReguRadar [$DEFAULT_HOST]: ")"
-  HOST="${HOST:-$DEFAULT_HOST}"
+  if [[ -n $UNATTENDED ]]; then
+    HOST="${RR_HOST:-$DEFAULT_HOST}"
+  else
+    echo "Without a domain of your own, ReguRadar can use $DEFAULT_HOST (free, works at once)."
+    HOST="$(ask "Web address for ReguRadar [$DEFAULT_HOST]: ")"
+    HOST="${HOST:-$DEFAULT_HOST}"
+  fi
   HOST="${HOST#https://}"; HOST="${HOST#http://}"; HOST="${HOST%%/*}"
 
+  if [[ -n $UNATTENDED ]]; then
+    EMAIL="${RR_ADMIN_EMAIL:-}"; PASS="${RR_ADMIN_PASSWORD:-}"; KEY="${RR_ANTHROPIC_API_KEY:-}"
+    [[ $EMAIL == *@*.* ]] || die "RR_ADMIN_EMAIL in the startup script isn't an email address."
+    [[ $PASS != "TYPE-YOUR-PASSWORD-HERE" ]] || die "The startup script still has the sample password. Create the server again with your own."
+    if (( ${#PASS} < 12 )) || [[ ! $PASS =~ [A-Z] || ! $PASS =~ [a-z] || ! $PASS =~ [0-9] || $PASS == *"'"* ]]; then
+      die "The admin password in the startup script needs 12+ characters, upper and lower case and a number, and no ' character."
+    fi
+    [[ $KEY != *"'"* ]] || die "The Anthropic key in the startup script contains a ' character, which isn't right."
+  else
   EMAIL="$(ask "Your email, for the admin account: ")"
   [[ $EMAIL == *@*.* ]] || die "That doesn't look like an email address. Run the script again."
   while :; do
@@ -77,6 +104,7 @@ else
   done
   KEY="$(ask_secret "Anthropic API key for answers (press Enter to skip; search works without it): ")"
   [[ $KEY != *"'"* ]] || die "That key contains a ' character, which isn't right. Run the script again."
+  fi
 
   umask 077
   cat >"$ENV_FILE" <<ENV
@@ -135,6 +163,6 @@ else
   say "The app is running, but https://$HOST isn't reachable from the internet yet."
   echo "Most likely the Oracle network isn't letting web traffic in. In the Oracle console, open the instance,"
   echo "click its subnet, then Default Security List, and add two ingress rules: source 0.0.0.0/0, TCP,"
-  echo "destination port 80, and the same for 443. Then run:  sudo bash $DIR/$HERE_REL/setup.sh"
+  echo "destination port 80, and the same for 443. The certificate is then fetched on its own within minutes."
   echo "Certificate log:  sudo docker compose -f $DIR/$HERE_REL/docker-compose.yml logs caddy | tail -30"
 fi
