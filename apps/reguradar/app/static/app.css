@@ -89,3 +89,13 @@ footer.foot{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color
 .tl li{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:8px}.tl b{min-width:0}
 .para .t,.facts dd,.passage p,.hit p{overflow-wrap:anywhere}
 .nowrap{white-space:nowrap}
+
+/* first run and example searches */
+main .lede{color:var(--muted);margin:8px 0 18px;max-width:46em}
+.tries{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-8px 0 22px;font-size:14px;color:var(--muted)}
+.chip{display:inline-block;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:var(--ink);text-decoration:none}
+.chip:hover{border-color:var(--draw)}
+.start{border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin-top:6px}
+.start ol{margin:14px 0 0;padding-left:22px;display:grid;gap:14px}
+.start li{padding-left:4px}
+.start form.inline{display:inline-block;margin:8px 12px 0 0;vertical-align:middle}

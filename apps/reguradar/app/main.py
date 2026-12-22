@@ -100,6 +100,44 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
             db.audit(c, None, "bootstrap_admin", S.admin_email)
     c.close()
 
+    # ---------- starter set ----------
+    starter_state = {"running": False}
+    STARTER = json.loads((HERE.parent / "seeds" / "starter.json").read_text())
+
+    def start_starter(user_id: int | None) -> bool:
+        """Fetch the starter instructions in the background. False if a fetch is already running."""
+        if starter_state["running"]:
+            return False
+        starter_state["running"] = True
+
+        def run():
+            cc = db.connect(S.db_path)
+            try:
+                for item in STARTER:
+                    try:
+                        r = ingest.ingest(cc, url=item["url"], user_id=user_id, raw_dir=S.raw_dir, llm=model, allow_fetch=S.allow_fetch)
+                        print(f"starter: {item['title']}: {'already there' if r.duplicate else 'added'} ({r.paragraphs} paragraphs)", flush=True)
+                    except Exception as e:  # each failure is also recorded in ingest_runs
+                        print(f"starter: {item['title']}: failed: {e}", flush=True)
+            finally:
+                cc.close()
+                starter_state["running"] = False
+
+        threading.Thread(target=run, daemon=True).start()
+        return True
+
+    tpl.env.globals["starter_running"] = lambda: starter_state["running"]
+    tpl.env.globals["STARTER"] = STARTER
+
+    c = con()
+    try:
+        empty = not c.execute("SELECT 1 FROM documents LIMIT 1").fetchone() and not c.execute("SELECT 1 FROM ingest_runs LIMIT 1").fetchone()
+        admin = c.execute("SELECT id FROM users WHERE role='admin' ORDER BY id LIMIT 1").fetchone()
+    finally:
+        c.close()
+    if S.auto_starter and S.allow_fetch and empty:
+        start_starter(admin["id"] if admin else None)
+
     # ---------- helpers ----------
     def current_user(request: Request, c):
         tok = sessions.read(request.cookies.get(SESSION_COOKIE))
@@ -330,12 +368,15 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
                 "left": asks_left(c, u), "searched": bool(q)}
 
     @app.get("/search", response_class=HTMLResponse)
-    def search_page(request: Request, q: str = "", on: str | None = None):
+    def search_page(request: Request, q: str = "", on: str | None = None, msg: str | None = None):
         c = con()
         try:
             u = need(request, c)
             ctx = search_ctx(c, u, q.strip()[:300], valid_date(on, today()))
             ctx["n_docs"] = c.execute("SELECT COUNT(*) FROM documents WHERE status='active'").fetchone()[0]
+            ctx["failed"] = c.execute("SELECT message FROM ingest_runs WHERE outcome='failed' ORDER BY id DESC LIMIT 1").fetchone()
+            ctx["n_review"] = c.execute("SELECT COUNT(*) FROM links WHERE status='proposed'").fetchone()[0]
+            ctx["msg"] = msg
             return render(request, "search.html", ctx, user=u)
         finally:
             c.close()
@@ -480,7 +521,7 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
                     continue
                 docs.append({"d": d, "st": temporal.status(c, d["id"], t)})
             runs = c.execute("SELECT * FROM ingest_runs ORDER BY id DESC LIMIT 12").fetchall() if u["role"] != "viewer" else []
-            starter = json.loads((HERE.parent / "seeds" / "starter.json").read_text())
+            starter = STARTER
             return render(request, "library.html", {"docs": docs, "runs": runs, "msg": msg, "err": err, "new_doc": doc,
                                                     "starter": starter, "allow_fetch": S.allow_fetch}, user=u)
         finally:
@@ -511,27 +552,17 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
 
     @app.post("/library/starter")
     async def library_starter(request: Request):
-        await form(request)
+        f = await form(request)
         c = con()
         try:
             u = need(request, c, "admin")
         finally:
             c.close()
-        starter = json.loads((HERE.parent / "seeds" / "starter.json").read_text())
-
-        def run():
-            cc = db.connect(S.db_path)
-            try:
-                for item in starter:
-                    try:
-                        ingest.ingest(cc, url=item["url"], user_id=u["id"], raw_dir=S.raw_dir, llm=model, allow_fetch=S.allow_fetch)
-                    except Exception:
-                        pass  # each failure is recorded in ingest_runs
-            finally:
-                cc.close()
-
-        threading.Thread(target=run, daemon=True).start()
-        return RedirectResponse("/library?msg=" + quote("Fetching the starter set in the background. Refresh in a minute to see the results below."), status_code=303)
+        started = start_starter(u["id"])
+        back = "/search" if str(f.get("back", "")) == "search" else "/library"
+        msg = ("Fetching the starter set from rbi.org.in. It takes about a minute; this page refreshes by itself."
+               if started else "The starter set is already being fetched.")
+        return RedirectResponse(f"{back}?msg=" + quote(msg), status_code=303)
 
     @app.get("/review", response_class=HTMLResponse)
     def review(request: Request, doc: int | None = None, new: int | None = None, note: str | None = None, err: str | None = None):

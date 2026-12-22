@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ (q ~ ' | ') if q else '' }}Search | ReguRadar India{% endblock %}
+{% block head %}{% if n_docs == 0 and starter_running() %}<meta http-equiv="refresh" content="8">{% endif %}{% endblock %}
 {% block main %}
 <h1>Search and ask</h1>
+<p class="lede">Find what RBI requires, as it stood on any date. Every result points to the exact paragraph it comes from.</p>
+{% if msg %}<div class="note ok" role="status">{{ msg }}</div>{% endif %}
 <form class="qform" method="get" action="/search" style="margin-top:18px" id="qform">
   <div class="q"><label for="q">Question or words to find</label><input type="text" id="q" name="q" value="{{ q }}" maxlength="600" placeholder="For example: can a loan be disbursed through the partner's account?"></div>
   <div><label for="on">As on</label><input type="date" id="on" name="on" value="{{ on }}" min="1990-01-01" max="2099-12-31"></div>
@@ -9,9 +12,13 @@
   <button class="btn primary" type="submit" formmethod="post" formaction="/ask" {% if not model_ready %}disabled title="The server has no model key yet"{% endif %}>Ask</button>
   <input type="hidden" name="csrf" value="{{ csrf }}">
 </form>
-<p class="meta">{{ n_in_force }} of {{ n_docs }} instruction{{ '' if n_docs == 1 else 's' }} in the library applied on {{ on|nice }}.
-  {% if model_ready %}Questions left today: {{ left }}.{% else %}Answers are off until the server has a model key; search works.{% endif %}
-  Search and Ask both look only at what applied on that date.</p>
+<p class="meta">Showing the rules that applied on <b>{{ on|nice }}</b>{% if n_docs %}: {{ n_in_force }} of {{ n_docs }} instruction{{ '' if n_docs == 1 else 's' }} in the library{% endif %}. Change the date to see the rules as they stood then.
+  {% if model_ready %}<b>Search</b> lists matching paragraphs; <b>Ask</b> writes a short answer with citations ({{ left }} left today).{% else %}<b>Search</b> lists matching paragraphs. <b>Ask</b> (a written answer with citations) is off until an Anthropic API key is added on the server.{% endif %}</p>
+{% if n_docs and not searched and not answer and not ask_error %}
+<p class="tries">Try:
+  {% for t in ["key fact statement", "cooling off period", "default loss guarantee", "lending service provider", "grievance redressal officer", "household income"] %}<a class="chip" href="/search?q={{ t|urlencode }}&amp;on={{ on }}">{{ t }}</a>{% endfor %}
+</p>
+{% endif %}
 
 {% if ask_error %}<div class="note warn" role="alert">{{ ask_error }}</div>{% endif %}
 
@@ -53,6 +60,27 @@
   <div class="note warn">Nothing that applied on {{ on|nice }} matches. Try other words, or another date.</div>
   {% endif %}
 {% elif n_docs == 0 %}
-  <div class="note warn">The library is empty. {% if user.role in ('analyst','admin') %}<a href="/library">Add instructions</a> to start.{% else %}The administrator is adding instructions.{% endif %}</div>
+  {% if starter_running() %}
+  <div class="note" role="status"><b>Loading {{ STARTER|length }} RBI instructions from rbi.org.in.</b> This takes about a minute. The page refreshes by itself.</div>
+  {% elif user.role == 'admin' %}
+  {% if failed %}<div class="note warn" role="alert"><b>RBI's site didn't return the starter documents to this server.</b> Download each PDF from rbi.org.in and upload it on the <a href="/library">Library</a> page, or try again below. <span class="muted small">({{ failed.message }})</span></div>{% endif %}
+  <section class="start" aria-labelledby="start-h">
+    <h2 id="start-h">Get started</h2>
+    <ol>
+      <li><b>Load the starter set:</b> {{ STARTER|length }} RBI instructions on digital lending, NBFC credit and microfinance.<br>
+        <form method="post" action="/library/starter" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="search"><button class="btn primary" type="submit">{{ 'Try again' if failed else 'Load them now' }}</button></form>
+        <span class="muted small">Or add any RBI page or PDF on the <a href="/library">Library</a> page.</span></li>
+      <li><b>Search.</b> Type words such as <i>key fact statement</i>, then change the date to see the rules as they stood then.</li>
+      <li><b>Confirm dates.</b> ReguRadar proposes start dates and repeals it finds in the text. Approve them on the <a href="/review">Review</a> page so answers by date are exact.</li>
+      <li><b>Invite your team.</b> They choose <i>Request access</i> on the sign-in page; you approve them on the <a href="/admin">Admin</a> page.</li>
+    </ol>
+  </section>
+  {% elif user.role == 'analyst' %}
+  <div class="note warn">The library is empty. Add RBI instructions on the <a href="/library">Library</a> page to start.</div>
+  {% else %}
+  <div class="note warn">The administrator is still adding RBI instructions. Check back soon.</div>
+  {% endif %}
+{% elif n_review and user.role in ('analyst','admin') and not answer %}
+  <p class="muted small" style="margin-top:18px">{{ n_review }} proposed date{{ '' if n_review == 1 else 's' }} or link{{ '' if n_review == 1 else 's' }} waiting on the <a href="/review">Review</a> page. Approving them makes answers by date exact.</p>
 {% endif %}
 {% endblock %}

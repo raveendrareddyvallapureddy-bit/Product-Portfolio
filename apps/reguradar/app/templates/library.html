@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Library | ReguRadar India{% endblock %}
+{% block head %}{% if starter_running() %}<meta http-equiv="refresh" content="8">{% endif %}{% endblock %}
 {% block main %}
 <h1>Library</h1>
 <p class="meta">Every instruction ReguRadar knows about, with whether it applies today ({{ today|nice }}).</p>
@@ -22,7 +23,8 @@
   <form method="post" action="/library/starter" style="margin-top:16px">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <p class="small"><b>Starter set:</b> {% for s in starter %}{{ s.title }}{{ '; ' if not loop.last else '.' }}{% endfor %}</p>
-    <button class="btn small" type="submit" style="margin-top:8px" {% if not allow_fetch %}disabled{% endif %}>Fetch the starter set</button>
+    {% if starter_running() %}<p class="small" role="status" style="margin-top:8px"><b>Fetching the starter set from rbi.org.in now.</b> This page refreshes by itself; results appear under Recent additions.</p>
+    {% else %}<button class="btn small" type="submit" style="margin-top:8px" {% if not allow_fetch %}disabled{% endif %}>Fetch the starter set</button>{% endif %}
   </form>
   {% endif %}
 </section>

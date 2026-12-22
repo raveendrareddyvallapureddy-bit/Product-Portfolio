@@ -111,3 +111,12 @@ def test_admin_backup_download(client):
     assert "reguradar-backup-" in r.headers["content-disposition"]
     client.cookies.clear()
     assert client.get("/admin/backup", follow_redirects=False).status_code == 303
+
+
+def test_first_run_guide_and_examples(client, settings):
+    login(client, settings.admin_email, settings.admin_password)
+    r = client.get("/search")
+    assert "Get started" in r.text and "Load them now" in r.text
+    # with fetching switched off (as in these tests) the starter route still answers without error
+    r = client.post("/library/starter", data={"csrf": csrf(client), "back": "search"}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"].startswith("/search?msg=")

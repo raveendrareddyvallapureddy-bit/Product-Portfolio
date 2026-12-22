@@ -18,6 +18,7 @@ class Settings:
     daily_ask_limit: int
     secure_cookies: bool
     allow_fetch: bool
+    auto_starter: bool = False  # fetch the starter set on the first start, when the library is empty
 
     @property
     def db_path(self) -> Path:
@@ -60,4 +61,5 @@ def load() -> Settings:
         daily_ask_limit=int(os.environ.get("DAILY_ASK_LIMIT", "25")),
         secure_cookies=os.environ.get("SECURE_COOKIES", "true").lower() != "false",
         allow_fetch=os.environ.get("ALLOW_FETCH", "true").lower() != "false",
+        auto_starter=os.environ.get("AUTO_STARTER", "true").lower() != "false",
     )
