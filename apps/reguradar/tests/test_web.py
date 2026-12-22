@@ -120,3 +120,22 @@ def test_first_run_guide_and_examples(client, settings):
     # with fetching switched off (as in these tests) the starter route still answers without error
     r = client.post("/library/starter", data={"csrf": csrf(client), "back": "search"}, follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"].startswith("/search?msg=")
+
+
+def test_reset_flag_clears_library_but_keeps_accounts(settings):
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+    from app import db
+    from tests.fixtures import HTML_2022
+    c = TestClient(create_app(settings))
+    login(c, settings.admin_email, settings.admin_password)
+    r = c.post("/library/add", data={"csrf": csrf(c)}, files={"file": ("g.html", HTML_2022.encode(), "text/html")}, follow_redirects=False)
+    assert r.status_code == 303
+    con = db.connect(settings.db_path)
+    assert con.execute("SELECT COUNT(*) FROM documents").fetchone()[0] == 1
+    (settings.data_dir / "reset-library").write_text("")
+    create_app(settings)
+    assert con.execute("SELECT COUNT(*) FROM documents").fetchone()[0] == 0
+    assert con.execute("SELECT COUNT(*) FROM para_fts").fetchone()[0] == 0
+    assert con.execute("SELECT COUNT(*) FROM users").fetchone()[0] >= 1
+    assert not (settings.data_dir / "reset-library").exists()

@@ -100,6 +100,26 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
             db.audit(c, None, "bootstrap_admin", S.admin_email)
     c.close()
 
+    # ---------- library reset (data/reset-library) ----------
+    # Dropping a file named reset-library into the data folder clears the library on the next start: documents,
+    # paragraphs, links and fetch history. Accounts, sessions and usage are kept. The starter set then loads again.
+    flag = S.data_dir / "reset-library"
+    if flag.exists():
+        c = con()
+        try:
+            c.execute("BEGIN")
+            c.execute("DELETE FROM para_fts")
+            c.execute("DELETE FROM links")
+            c.execute("DELETE FROM paragraphs")
+            c.execute("DELETE FROM documents")
+            c.execute("DELETE FROM ingest_runs")
+            db.audit(c, None, "library_reset", "data/reset-library")
+            c.execute("COMMIT")
+        finally:
+            c.close()
+        flag.unlink(missing_ok=True)
+        print("library: cleared on request (data/reset-library)", flush=True)
+
     # ---------- starter set ----------
     starter_state = {"running": False}
     STARTER = json.loads((HERE.parent / "seeds" / "starter.json").read_text())

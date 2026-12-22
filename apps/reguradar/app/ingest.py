@@ -75,24 +75,74 @@ def fetch(url: str) -> tuple[bytes, str]:
     return body, kind
 
 
-def text_from_html(html: bytes | str) -> tuple[str, str | None]:
-    import trafilatura
+_BLOCK_TAGS = {"p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "ul", "ol", "table", "tbody", "thead", "tr",
+               "blockquote", "center", "section", "article", "dl", "dt", "dd", "pre", "hr"}
+# Where RBI's notification and master-direction pages keep the instruction itself.
+_RBI_CONTENT = ('//div[@id="doublescroll"]', '//div[@id="NotificationUser"]', '//div[@id="pnlDetails"]')
 
+
+def _block_text(root) -> str:
+    """Visible text with one blank line between blocks, so each paragraph of the page stays a paragraph.
+    Table cells in a row share a line ("1.  text"), which keeps RBI's numbered rows intact."""
+    out: list[str] = []
+
+    def walk(el) -> None:
+        tag = el.tag.lower() if isinstance(el.tag, str) else ""
+        if tag == "br":
+            out.append("\n")
+        elif tag in _BLOCK_TAGS:
+            out.append("\n\n")
+        elif tag in ("td", "th"):
+            out.append("  ")
+        if el.text and tag:
+            out.append(el.text)
+        for ch in el:
+            walk(ch)
+            if ch.tail:
+                out.append(ch.tail)
+        if tag in _BLOCK_TAGS:
+            out.append("\n\n")
+
+    walk(root)
+    text = "".join(out).replace("\xa0", " ").replace("\u200b", "")
+    text = re.sub(r"\(\s*\d+(?:\.\d+)?\s*[kKmM][bB]\s*\)", " ", text)  # file sizes beside RBI's PDF links
+    lines = [re.sub(r"[ \t\f\v]+", " ", l).strip() for l in text.split("\n")]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
+def text_from_html(html: bytes | str) -> tuple[str, str | None]:
     if isinstance(html, bytes):
         html = html.decode("utf-8", errors="replace")
-    # RBI's older pages lay the whole instruction out inside one table cell; with tables on, the extractor
-    # flattens it into a single line. Paragraph breaks matter more here than table layout.
-    doc = trafilatura.bare_extraction(html, include_tables=False, include_formatting=False, favor_recall=True, with_metadata=True)
-    get = (lambda k: getattr(doc, k, None)) if doc is not None and not isinstance(doc, dict) else (lambda k: (doc or {}).get(k))
-    text, title = get("text") or "", get("title")
-    if len(text) < MIN_TEXT:  # fall back to all visible text
-        stripped = re.sub(r"(?is)<(script|style|noscript|nav|header|footer)[^>]*>.*?</\1>", " ", html)
-        stripped = re.sub(r"(?i)<br\s*/?>|</(p|div|li|tr|h\d|td)>", "\n", stripped)
-        stripped = re.sub(r"<[^>]+>", " ", stripped)
-        import html as _h
-        alt = _h.unescape(stripped)
-        if len(alt.strip()) > len(text):
-            text = alt
+    title = None
+    text = ""
+    try:
+        import lxml.html
+
+        doc = lxml.html.fromstring(html)
+        title = (doc.findtext(".//title") or "").strip() or None
+        for bad in doc.xpath("//script|//style|//noscript|//nav|//header|//footer|//select|//input|//button|//iframe"):
+            bad.drop_tree()
+        root = next((hits[0] for xp in _RBI_CONTENT if (hits := doc.xpath(xp))), None)
+        if root is None:
+            body = doc.find("body")
+            root = body if body is not None else doc
+        # The index at the top of long instructions repeats every heading as a link: leave it out.
+        for t in root.xpath(".//table[not(.//table)]"):  # innermost tables only: outer ones are page layout
+            words = re.sub(r"\s+", "", t.text_content())
+            jump = "".join(re.sub(r"\s+", "", a.text_content()) for a in t.xpath('.//a[starts-with(@href, "#")]'))
+            if words and (words.lower().startswith("index") or len(jump) > 0.5 * len(words)):
+                t.drop_tree()
+        text = _block_text(root)
+    except Exception:  # malformed markup: fall back to the general extractor below
+        text = ""
+    if len(text) < MIN_TEXT:
+        import trafilatura
+
+        d = trafilatura.bare_extraction(html, include_tables=False, include_formatting=False, favor_recall=True, with_metadata=True)
+        get = (lambda k: getattr(d, k, None)) if d is not None and not isinstance(d, dict) else (lambda k: (d or {}).get(k))
+        alt = get("text") or ""
+        if len(alt) > len(text):
+            text, title = alt, get("title") or title
     return text, title
 
 

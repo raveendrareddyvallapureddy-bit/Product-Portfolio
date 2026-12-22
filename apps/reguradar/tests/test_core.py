@@ -115,3 +115,21 @@ def test_redact_and_passwords():
     h = hash_password("Correct-Horse-9")
     assert verify_password("Correct-Horse-9", h) and not verify_password("wrong", h) and not verify_password("x", None)
     assert password_problem("short") and password_problem("alllowercase123") and not password_problem("Good-Password-123")
+
+
+def test_html_reader_keeps_paragraphs_inside_layout_tables():
+    from app.ingest import text_from_html
+    page = ("<html><head><title>Notifications</title></head><body><div id='nav'><a href='/'>Home</a></div>"
+            "<div id='doublescroll'><table><tr><td>"
+            "<table class='tablebg'><tr><td>Index</td></tr><tr><td><a href='#1'>Preamble</a></td></tr></table>"
+            "<p>RBI/2025-26/36<br>DOR.STR.REC.19/21.07.001/2025-26</p><p>May 8, 2025</p>"
+            "<p class='head'>2. Short title and commencement</p><p>i. These Directions shall be called the Sample Directions.</p>"
+            "<p>ii. These Directions shall come into force immediately.</p>"
+            "<table><tr><td>3.</td><td>Applicability to all regulated entities.</td></tr></table>"
+            "</td></tr></table></div></body></html>")
+    text, _ = text_from_html(page)
+    lines = [l for l in text.split("\n") if l]
+    assert "2. Short title and commencement" in lines
+    assert "i. These Directions shall be called the Sample Directions." in lines
+    assert "3. Applicability to all regulated entities." in lines
+    assert "Preamble" not in text and "Home" not in text
