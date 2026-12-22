@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Gap check: {{ run.name }} | ReguRadar India{% endblock %}
+{% block main %}
+<p class="small"><a href="/gaps">Gap check</a></p>
+<h1>{{ run.name }}</h1>
+<p class="meta">Checked {{ run.created_at[:10]|nice }} against {{ total }} obligations. Match strength compares wording; it is a pointer for review, not a finding that the policy is compliant.</p>
+{% if msg %}<div class="note" role="status">{{ msg }}</div>{% endif %}
+{% if err %}<div class="note err" role="alert">{{ err }}</div>{% endif %}
+
+<section class="kpis">
+  <div class="kpi"><a href="/gaps/{{ run.id }}?show=strong"><b class="m-strong">{{ counts.get('strong', 0) }}</b><span>strong match: the policy speaks to it</span></a></div>
+  <div class="kpi"><a href="/gaps/{{ run.id }}?show=gaps"><b class="m-weak">{{ counts.get('weak', 0) }}</b><span>weak match: check the wording</span></a></div>
+  <div class="kpi alert"><a href="/gaps/{{ run.id }}?show=none"><b>{{ counts.get('none', 0) }}</b><span>no match: likely gaps</span></a></div>
+</section>
+
+<div class="row" style="justify-content:space-between;align-items:center">
+  <nav class="filters">{% for k, lab in [('gaps','Weak and none'),('none','No match'),('strong','Strong'),('all','All')] %}<a href="/gaps/{{ run.id }}?show={{ k }}"{% if show == k %} aria-current="true"{% endif %}>{{ lab }}</a>{% endfor %}</nav>
+  <div class="row" style="gap:8px">
+    {% if user.role in ('analyst','admin') %}
+    <form method="post" action="/gaps/{{ run.id }}/check"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small" {% if not model_ready %}disabled title="Needs an Anthropic API key on the server"{% endif %}>Second opinion from Claude</button></form>
+    <form method="post" action="/gaps/{{ run.id }}/tasks"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Create tasks for no-match items{% if tasks_made %} ({{ tasks_made }} made){% endif %}</button></form>
+    {% endif %}
+    <a class="btn small" href="/gaps/{{ run.id }}.csv">Download CSV</a>
+  </div>
+</div>
+
+{% for r in rows %}
+<div class="ob">
+  <div>
+    <a class="lab" href="/doc/{{ r.document_id }}{% if r.paragraph_id %}?p={{ r.paragraph_id }}#p{{ r.paragraph_id }}{% endif %}">Para {{ r.label }}</a> <span class="small muted">{{ r.doc_title[:80] }}</span>
+    <p class="txt" style="margin-top:4px">{{ r.obligation }}</p>
+  </div>
+  <div>
+    <p><span class="m-{{ r.match }}">{{ {'strong':'Strong match','weak':'Weak match','none':'No match'}[r.match] }}</span> <span class="small muted">score {{ r.score }}</span>
+      {% if r.verdict %} · <b>Claude: {{ {'covered':'covered','partly':'partly covered','missing':'missing','unverified':'unverified (quote not found in the policy)'}[r.verdict] }}</b>{% endif %}</p>
+    {% if r.excerpt %}<div class="excerpt">{{ r.excerpt }}</div>{% else %}<p class="small muted" style="margin-top:6px">Nothing in the policy uses similar words.</p>{% endif %}
+    {% if r.verdict_quote %}<p class="small" style="margin-top:6px">{% if r.verdict in ('covered','partly') %}Quote: “{{ r.verdict_quote }}”{% else %}{{ r.verdict_quote }}{% endif %}</p>{% endif %}
+  </div>
+</div>
+{% else %}<div class="note">Nothing in this view.</div>{% endfor %}
+{% endblock %}

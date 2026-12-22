@@ -120,6 +120,117 @@ CREATE TABLE IF NOT EXISTS ingest_runs(
   message TEXT,
   document_id INTEGER
 );
+-- ---------- compliance modules ----------
+CREATE TABLE IF NOT EXISTS profile(
+  id INTEGER PRIMARY KEY CHECK(id = 1),
+  entity TEXT NOT NULL DEFAULT 'NBFC',
+  products TEXT NOT NULL DEFAULT '',
+  watch TEXT NOT NULL DEFAULT '',
+  updated_at TEXT,
+  updated_by INTEGER
+);
+CREATE TABLE IF NOT EXISTS feed_items(
+  id INTEGER PRIMARY KEY,
+  feed TEXT NOT NULL,
+  link TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  published TEXT,
+  summary TEXT,
+  severity TEXT NOT NULL CHECK(severity IN ('critical','high','medium','low')),
+  why TEXT,
+  relevant INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','added','dismissed')),
+  document_id INTEGER REFERENCES documents(id) ON DELETE SET NULL,
+  leader_summary TEXT,
+  fetched_at TEXT NOT NULL,
+  acted_by INTEGER,
+  acted_at TEXT
+);
+CREATE INDEX IF NOT EXISTS feed_items_pub ON feed_items(published DESC);
+CREATE TABLE IF NOT EXISTS feed_runs(
+  id INTEGER PRIMARY KEY,
+  at TEXT NOT NULL,
+  feed TEXT NOT NULL,
+  outcome TEXT NOT NULL,
+  message TEXT,
+  new_items INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS obligations(
+  id INTEGER PRIMARY KEY,
+  document_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+  paragraph_id INTEGER REFERENCES paragraphs(id) ON DELETE SET NULL,
+  label TEXT,
+  text TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  applies TEXT NOT NULL DEFAULT 'yes' CHECK(applies IN ('yes','no','unsure')),
+  status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','in_progress','compliant','not_applicable')),
+  owner_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  due_on TEXT,
+  evidence TEXT,
+  note TEXT,
+  recheck TEXT,
+  reviewed_at TEXT,
+  reviewed_by INTEGER,
+  created_at TEXT NOT NULL,
+  UNIQUE(document_id, paragraph_id)
+);
+CREATE INDEX IF NOT EXISTS obligations_doc ON obligations(document_id, status);
+CREATE TABLE IF NOT EXISTS tasks(
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  source TEXT NOT NULL CHECK(source IN ('briefing','gap','obligation','manual')),
+  source_id INTEGER,
+  owner_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  due_on TEXT,
+  status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','done')),
+  note TEXT,
+  created_by INTEGER,
+  created_at TEXT NOT NULL,
+  done_at TEXT
+);
+CREATE TABLE IF NOT EXISTS gap_runs(
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  doc_ids TEXT NOT NULL,
+  policy_text TEXT NOT NULL,
+  counts TEXT,
+  checked_by_model INTEGER NOT NULL DEFAULT 0,
+  created_by INTEGER,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS gap_items(
+  id INTEGER PRIMARY KEY,
+  run_id INTEGER NOT NULL REFERENCES gap_runs(id) ON DELETE CASCADE,
+  obligation_id INTEGER REFERENCES obligations(id) ON DELETE SET NULL,
+  document_id INTEGER,
+  label TEXT,
+  doc_title TEXT,
+  obligation TEXT NOT NULL,
+  match TEXT NOT NULL CHECK(match IN ('strong','weak','none')),
+  score REAL,
+  policy_start INTEGER,
+  policy_end INTEGER,
+  verdict TEXT,
+  verdict_quote TEXT
+);
+CREATE TABLE IF NOT EXISTS chat(
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL,
+  at TEXT NOT NULL,
+  mode TEXT NOT NULL,
+  on_date TEXT NOT NULL,
+  question TEXT NOT NULL,
+  result TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS drafts(
+  id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL,
+  title TEXT NOT NULL,
+  doc_ids TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_by INTEGER,
+  created_at TEXT NOT NULL
+);
 """
 
 
@@ -139,6 +250,11 @@ def connect(path: Path) -> sqlite3.Connection:
 def init(path: Path) -> None:
     con = connect(path)
     con.executescript(SCHEMA)
+    # Older databases: the audit log gains a hash chain (see auditlog.py).
+    cols = {r["name"] for r in con.execute("PRAGMA table_info(audit)")}
+    for col in ("prev_hash", "hash"):
+        if col not in cols:
+            con.execute(f"ALTER TABLE audit ADD COLUMN {col} TEXT")
     con.close()
 
 

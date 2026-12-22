@@ -20,6 +20,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import answer as answer_mod
 from . import db, extract, ingest, search, temporal
+from . import modules, obligations
 from .textutil import HEADING_RE
 from .config import Settings, load
 from .llm import AnthropicLLM, LLMError
@@ -136,6 +137,7 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
                 for item in STARTER:
                     try:
                         r = ingest.ingest(cc, url=item["url"], user_id=user_id, raw_dir=S.raw_dir, llm=model, allow_fetch=S.allow_fetch)
+                        obligations.build(cc, r.document_id)
                         print(f"starter: {item['title']}: {'already there' if r.duplicate else 'added'} ({r.paragraphs} paragraphs)", flush=True)
                     except Exception as e:  # each failure is also recorded in ingest_runs
                         print(f"starter: {item['title']}: failed: {e}", flush=True)
@@ -206,7 +208,7 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
         return r
 
     def safe_next(n: str | None) -> str:
-        return n if (n and n.startswith("/") and not n.startswith("//") and "\\" not in n) else "/search"
+        return n if (n and n.startswith("/") and not n.startswith("//") and "\\" not in n) else "/today"
 
     # ---------- middleware and errors ----------
     @app.middleware("http")
@@ -222,7 +224,8 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "same-origin"
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-        if request.url.path.startswith(("/search", "/ask", "/doc", "/admin", "/review", "/library", "/changes", "/account", "/invite")):
+        if request.url.path.startswith(("/search", "/ask", "/doc", "/admin", "/review", "/library", "/changes", "/account", "/invite",
+                                        "/today", "/briefing", "/compliance", "/tasks", "/gaps", "/copilot", "/drafts", "/audit")):
             response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -251,7 +254,7 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
         try:
             u = current_user(request, c)
             if u:
-                return RedirectResponse("/search", status_code=303)
+                return RedirectResponse("/today", status_code=303)
             n_docs = c.execute("SELECT COUNT(*) FROM documents WHERE status='active'").fetchone()[0]
             return render(request, "landing.html", {"n_docs": n_docs})
         finally:
@@ -564,6 +567,7 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
                                   llm=model, allow_fetch=S.allow_fetch)
             except ingest.IngestError as e:
                 return RedirectResponse("/library?err=" + quote(str(e)), status_code=303)
+            obligations.build(c, r.document_id)
             msg = (f"Already in the library: {r.title}" if r.duplicate else
                    f"Added {r.title}: {r.paragraphs} paragraphs, {r.proposals} links waiting for review." + (" " + " ".join(r.notes) if r.notes else ""))
             return RedirectResponse(f"/library?doc={r.document_id}&msg=" + quote(msg), status_code=303)
@@ -621,6 +625,7 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
                 if f.get("action") == "approve":
                     to_doc = int(f["to_doc"]) if str(f.get("to_doc", "")).isdigit() else None
                     extract.approve(c, link_id, u["id"], on_date=valid_date(str(f.get("on_date", ""))), to_doc=to_doc)
+                    obligations.on_link_approved(c, link_id)
                     db.audit(c, u["id"], "link_approved", str(link_id))
                 else:
                     extract.reject(c, link_id, u["id"], str(f.get("note", "")))
@@ -656,6 +661,7 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
             cur = c.execute("INSERT INTO links(kind, from_doc, to_doc, para_label, on_date, source, status, note, created_at)"
                             " VALUES (?,?,?,?,?,'analyst','proposed',?,?)", (kind, frm, to, label, on, str(f.get("note", ""))[:500] or None, db.now()))
             extract.approve(c, cur.lastrowid, u["id"])
+            obligations.on_link_approved(c, cur.lastrowid)
             db.audit(c, u["id"], "link_added", f"{kind} {frm}->{to} {on}")
             return RedirectResponse("/review", status_code=303)
         finally:
@@ -780,6 +786,11 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
             return RedirectResponse("/admin", status_code=303)
         finally:
             c.close()
+
+    # ---------- compliance modules ----------
+    from types import SimpleNamespace
+    modules.register(app, SimpleNamespace(S=S, con=con, need=need, form=form, render=render, model=model, tpl=tpl,
+                                          asks_left=asks_left, ask_burst=ask_burst))
 
     return app
 

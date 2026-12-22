@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ d.title }} | ReguRadar India{% endblock %}
+{% block main %}
+<p class="small"><a href="/drafts">Drafts</a></p>
+<h1>{{ d.title }}</h1>
+<p class="meta">{{ KINDS[d.kind] }} · made {{ d.created_at[:10]|nice }}{% if d.by_name %} by {{ d.by_name }}{% endif %} · <a href="/drafts/{{ d.id }}.doc">Download as Word</a>
+  {% if d.kind != 'checklist' %}<br>A draft for review, written by Claude from the cited paragraphs. Check each point against its paragraph before you use it.{% endif %}</p>
+<div class="doc">{% include "_draft_body.html" %}</div>
+{% endblock %}

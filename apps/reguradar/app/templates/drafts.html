@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Drafts | ReguRadar India{% endblock %}
+{% block main %}
+<h1>Drafts</h1>
+<p class="lede">Documents built from the instructions and your register, with every point tied to its paragraph. Download any draft as a Word file.</p>
+{% if err %}<div class="note err" role="alert">{{ err }}</div>{% endif %}
+
+{% if user.role in ('analyst','admin') %}
+<form method="post" action="/drafts" class="card soft" style="margin-bottom:26px">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h2>New draft</h2>
+  <fieldset style="border:0;padding:0;margin:12px 0"><legend style="font-weight:600;margin-bottom:6px">What to draft</legend>
+    <label style="font-weight:400;display:flex;gap:8px"><input type="radio" name="kind" value="checklist" checked> <span><b>Compliance checklist</b>: every obligation with its paragraph, owner, status and evidence. Works without a model key.</span></label>
+    <label style="font-weight:400;display:flex;gap:8px"><input type="radio" name="kind" value="board_note"{% if not model_ready %} disabled{% endif %}> <span><b>Board note</b>: what an instruction requires, who it covers, dates, and the decisions the board must take. Written by Claude; uncited sentences are dropped.{% if not model_ready %} <i>Needs an Anthropic API key.</i>{% endif %}</span></label>
+    <label style="font-weight:400;display:flex;gap:8px"><input type="radio" name="kind" value="policy"{% if not model_ready %} disabled{% endif %}> <span><b>Policy section</b>: clauses that implement an instruction's obligations, each citing its paragraph. Written by Claude.{% if not model_ready %} <i>Needs an Anthropic API key.</i>{% endif %}</span></label>
+  </fieldset>
+  <fieldset style="border:0;padding:0;margin:0 0 14px"><legend style="font-weight:600;margin-bottom:6px">From</legend>
+    {% for d in docs %}<label style="font-weight:400;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="doc" value="{{ d.id }}" style="margin-top:5px"> {{ d.title }}</label>{% endfor %}
+    <p class="small muted">Board notes and policy sections use the first instruction you tick.</p>
+  </fieldset>
+  <button class="btn primary" type="submit">Make the draft</button>
+</form>
+{% endif %}
+
+<h2>Earlier drafts</h2>
+{% if rows %}<ul class="list">{% for r in rows %}<li><a href="/drafts/{{ r.id }}">{{ r.title }}</a> <span class="small muted">· {{ r.created_at[:10]|nice }}{% if r.by_name %} by {{ r.by_name }}{% endif %}</span> · <a class="small" href="/drafts/{{ r.id }}.doc">Word</a></li>{% endfor %}</ul>
+{% else %}<p class="muted" style="margin-top:8px">No drafts yet.</p>{% endif %}
+{% endblock %}

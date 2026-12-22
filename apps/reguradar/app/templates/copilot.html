@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Copilot | ReguRadar India{% endblock %}
+{% block main %}
+<h1>Compliance copilot</h1>
+<p class="lede">Ask about RBI requirements in plain words. Every answer cites the paragraph it rests on, and says so when no rule in force answers the question.</p>
+{% if not model_ready %}<div class="note warn">Written answers need an Anthropic API key on the server. Until then, Copilot shows the paragraphs that match your question.</div>{% endif %}
+
+{% for t in turns %}
+<section class="turn"{% if loop.last %} id="last"{% endif %}>
+  <p class="q">{{ t.question }} <small>{{ 'Product' if t.mode == 'product' else 'Auditor' }} view · as on {{ t.on_date|nice }}</small></p>
+  {% set r = t.res %}
+  {% if r.outcome == 'ok' %}
+    {% if t.mode == 'auditor' %}
+      {% for p in r.passages %}<article class="passage" id="t{{ t.id }}{{ p.ref }}"><p class="src"><b>{{ p.ref[1:] }}</b> &nbsp;<a href="/doc/{{ p.did }}?on={{ t.on_date }}&amp;p={{ p.pid }}#p{{ p.pid }}">{{ p.title }}</a>{% if p.label %}, para {{ p.label }}{% endif %} <span class="pill in_force">{{ p.status.label }}{% if p.status.since %} since {{ p.status.since|nice }}{% endif %}</span></p><p>{{ p.text }}</p></article>{% endfor %}
+      <div class="answer" style="margin-top:14px">{% for s in r.sentences %}<p>{{ s.text }}{% for c in s.cites %}<a class="cite" href="#t{{ t.id }}{{ c }}">{{ c[1:] }}</a>{% endfor %}</p>{% endfor %}</div>
+    {% else %}
+      <div class="answer">{% for s in r.sentences %}<p>{{ s.text }}{% for c in s.cites %}<a class="cite" href="#t{{ t.id }}{{ c }}">{{ c[1:] }}</a>{% endfor %}</p>{% endfor %}
+        {% if r.gaps %}<p class="muted small" style="margin-top:10px">Not covered: {{ r.gaps }}</p>{% endif %}</div>
+      <details><summary class="small">Sources ({{ r.passages|length }})</summary>
+      {% for p in r.passages %}<article class="passage" id="t{{ t.id }}{{ p.ref }}"><p class="src"><b>{{ p.ref[1:] }}</b> &nbsp;<a href="/doc/{{ p.did }}?on={{ t.on_date }}&amp;p={{ p.pid }}#p{{ p.pid }}">{{ p.title }}</a>{% if p.label %}, para {{ p.label }}{% endif %}</p><p>{{ p.text }}</p></article>{% endfor %}</details>
+    {% endif %}
+  {% elif r.outcome in ('gap', 'unsupported') %}
+    <div class="note warn"><b>{{ r.abstain }}</b>{% if r.gaps %} {{ r.gaps }}{% endif %}</div>
+    {% if r.passages %}<details><summary class="small">Closest paragraphs</summary>{% for p in r.passages %}<article class="passage"><p class="src"><a href="/doc/{{ p.did }}?p={{ p.pid }}#p{{ p.pid }}">{{ p.title }}</a>{% if p.label %}, para {{ p.label }}{% endif %}</p><p>{{ p.text }}</p></article>{% endfor %}</details>{% endif %}
+  {% elif r.outcome == 'no_model' %}
+    <p class="small muted">Matching paragraphs in force on {{ t.on_date|nice }}:</p>
+    {% for p in r.passages %}<article class="passage"><p class="src"><a href="/doc/{{ p.did }}?on={{ t.on_date }}&amp;p={{ p.pid }}#p{{ p.pid }}">{{ p.title }}</a>{% if p.label %}, para {{ p.label }}{% endif %}{% if p.status %} <span class="pill in_force">{{ p.status.label }}</span>{% endif %}</p><p>{{ p.text }}</p></article>
+    {% else %}<div class="note warn">No paragraph in force on that date matches. Try other words.</div>{% endfor %}
+  {% elif r.outcome == 'limit' %}<div class="note warn">You've used today's questions. The count resets at midnight India time.</div>
+  {% elif r.outcome == 'burst' %}<div class="note warn">That's a lot of questions in a minute. Wait a moment and ask again.</div>
+  {% else %}<div class="note err">{{ r.error or "Something went wrong. Try again." }}</div>{% endif %}
+</section>
+{% endfor %}
+
+<form method="post" action="/copilot" class="card soft" style="margin-top:22px">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="cq">Your question</label>
+  <textarea id="cq" name="q" rows="3" maxlength="600" required placeholder="For example: can our LSP collect repayments into its own account?"></textarea>
+  <div class="row" style="margin-top:10px;align-items:center;justify-content:space-between">
+    <div class="row" style="gap:14px;align-items:center">
+      <div class="modes" role="radiogroup" aria-label="View">
+        <label><input type="radio" name="mode" value="product"{% if mode == 'product' %} checked{% endif %}><span>Product and credit</span></label>
+        <label><input type="radio" name="mode" value="auditor"{% if mode == 'auditor' %} checked{% endif %}><span>Auditor</span></label>
+      </div>
+      <div><label for="con" class="small" style="display:inline;margin-right:6px">As on</label><input type="date" id="con" name="on" value="{{ on }}" style="width:auto;display:inline-block"></div>
+    </div>
+    <button class="btn primary" type="submit">Ask</button>
+  </div>
+  <p class="small muted" style="margin-top:8px">{% if model_ready %}{{ left }} questions left today. {% endif %}Each question is answered on its own, from the instructions in force on the date you pick. Personal details such as PAN, Aadhaar and phone numbers are removed before anything is sent.</p>
+</form>
+{% if turns %}<form method="post" action="/copilot/clear" style="margin-top:10px"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Clear my history</button></form>{% endif %}
+{% endblock %}

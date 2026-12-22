@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Gap check | ReguRadar India{% endblock %}
+{% block main %}
+<h1>Gap check</h1>
+<p class="lede">Upload an internal policy and see which RBI obligations it covers, which it touches loosely, and which it doesn't mention at all.</p>
+{% if err %}<div class="note err" role="alert">{{ err }}</div>{% endif %}
+
+{% if user.role in ('analyst','admin') %}
+<form method="post" action="/gaps" enctype="multipart/form-data" class="card soft" style="margin-bottom:26px">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h2>Check a policy</h2>
+  <div class="row" style="margin-top:12px">
+    <div style="flex:1 1 300px"><label for="gf">Policy file</label><input type="file" id="gf" name="file" accept=".pdf,.docx,.txt,.md,.html,.htm">
+      <p class="small muted" style="margin-top:4px">PDF, Word (.docx), text or HTML. Or paste the text below.</p></div>
+  </div>
+  <div class="field" style="margin-top:10px"><label for="gt">Or paste the policy text</label><textarea id="gt" name="text" rows="5" placeholder="Paste the relevant sections of the policy"></textarea></div>
+  <fieldset style="border:0;padding:0;margin:0 0 14px"><legend style="font-weight:600;margin-bottom:6px">Check it against</legend>
+    {% for d in docs %}<label style="font-weight:400;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="doc" value="{{ d.id }}" style="margin-top:5px"> {{ d.title }}</label>{% else %}<p class="muted">Add instructions to the library first.</p>{% endfor %}
+  </fieldset>
+  <button class="btn primary" type="submit">Run the check</button>
+  <p class="small muted" style="margin-top:8px">The policy is kept in ReguRadar, and the first pass runs here, comparing wording only. If you ask Claude for a second opinion on the weak and missing items, those policy extracts are sent to Anthropic; a verdict is kept only if its quote is really in your policy.</p>
+</form>
+{% endif %}
+
+<h2>Earlier checks</h2>
+{% if runs %}
+<div class="scroll"><table class="tbl" style="margin-top:8px"><thead><tr><th>Policy</th><th>Against</th><th>Strong</th><th>Weak</th><th>No match</th><th>Run</th></tr></thead>
+<tbody>{% for r in runs %}<tr>
+  <td><a href="/gaps/{{ r.id }}">{{ r.name }}</a>{% if r.checked_by_model %} <span class="tag">second opinion</span>{% endif %}</td>
+  <td>{{ r.n_docs }} instruction{{ '' if r.n_docs == 1 else 's' }}</td>
+  <td class="m-strong">{{ r.counts.get('strong', 0) }}</td><td class="m-weak">{{ r.counts.get('weak', 0) }}</td><td class="m-none">{{ r.counts.get('none', 0) }}</td>
+  <td class="small">{{ r.created_at[:10]|nice }}{% if r.by_name %} by {{ r.by_name }}{% endif %}</td>
+</tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="muted" style="margin-top:8px">No checks yet.</p>{% endif %}
+{% endblock %}

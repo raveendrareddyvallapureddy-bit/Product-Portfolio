@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Obligations register | ReguRadar India{% endblock %}
+{% block main %}
+<h1>Obligations register</h1>
+<p class="lede">Read from the instructions word for word, with their paragraph numbers. Decide whether each applies, give it an owner, and record evidence when it's met.</p>
+{% if request.query_params.get('err') %}<div class="note err" role="alert">{{ request.query_params.get('err') }}</div>{% endif %}
+{% if msg %}<div class="note" role="status">{{ msg }}</div>{% endif %}
+
+<form method="get" action="/compliance/register" class="row" style="margin:10px 0 6px">
+  <div style="flex:2 1 260px"><label for="fdoc">Instruction</label><select id="fdoc" name="doc"><option value="">All instructions</option>{% for d in docs %}<option value="{{ d.id }}"{% if doc == d.id %} selected{% endif %}>{{ d.title[:90] }}</option>{% endfor %}</select></div>
+  <div style="flex:1 1 150px"><label for="fst">Status</label><select id="fst" name="status"><option value="">Any</option>{% for k, v in STATUS.items() %}<option value="{{ k }}"{% if status == k %} selected{% endif %}>{{ v }}</option>{% endfor %}<option value="overdue"{% if status == 'overdue' %} selected{% endif %}>Overdue</option></select></div>
+  <div style="flex:1 1 150px"><label for="fow">Owner</label><select id="fow" name="owner"><option value="">Anyone</option><option value="me"{% if owner == 'me' %} selected{% endif %}>Me</option><option value="none"{% if owner == 'none' %} selected{% endif %}>No owner</option>{% for p in people %}<option value="{{ p.id }}"{% if owner == p.id|string %} selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></div>
+  <div style="flex:1 1 140px"><label for="fk">Type</label><select id="fk" name="kind"><option value="">Any</option>{% for k, v in KINDS.items() %}<option value="{{ k }}"{% if kind == k %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+  <div style="flex:1 1 160px"><label for="fq">Words</label><input type="text" id="fq" name="q" value="{{ q }}" placeholder="e.g. KFS"></div>
+  {% if recheck %}<input type="hidden" name="recheck" value="1">{% endif %}
+  <button class="btn" type="submit">Filter</button>
+</form>
+<p class="meta">{{ rows|length }} obligation{{ '' if rows|length == 1 else 's' }}{% if recheck %} needing re-check{% endif %}. {{ st.pct }}% of applicable ones compliant. <a href="/compliance/register.csv{% if doc %}?doc={{ doc }}{% endif %}">Download CSV</a>{% if recheck %} · <a href="/compliance/register{% if doc %}?doc={{ doc }}{% endif %}">Show all</a>{% endif %}</p>
+
+{% set can = user.role in ('analyst','admin') %}
+{% if can and doc %}
+<form method="post" action="/compliance/assign" class="row card soft" style="margin:0 0 14px;align-items:end">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="doc" value="{{ doc }}">
+  <div style="flex:1 1 260px"><label for="bo">Give every open obligation here that has no owner to</label>
+    <select id="bo" name="owner_id">{% for p in people %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></div>
+  <div style="flex:0 1 180px"><label for="bd">Due by (optional)</label><input type="date" id="bd" name="due_on"></div>
+  <button class="btn" type="submit">Assign</button>
+</form>
+{% endif %}
+{% for o in rows %}
+<div class="ob" id="o{{ o.id }}">
+  <div>
+    <a class="lab" href="{{ link(o) }}">Para {{ o.label }}</a> <span class="tag">{{ KINDS[o.kind] }}</span>
+    {% if not doc %}<span class="small muted">{{ o.doc_title[:80] }}</span>{% endif %}
+    <p class="txt" style="margin-top:4px">{{ o.text }}</p>
+    {% if o.recheck %}<p class="flag" style="margin-top:6px">Re-check: {{ o.recheck }}</p>{% endif %}
+    {% if o.reviewed_at %}<p class="small muted" style="margin-top:4px">Last updated {{ o.reviewed_at[:10]|nice }}</p>{% endif %}
+  </div>
+  {% if can %}
+  <form method="post" action="/compliance/o/{{ o.id }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="ret" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
+    <div><label for="a{{ o.id }}">Applies to us</label><select id="a{{ o.id }}" name="applies">{% for k, v in APPLIES.items() %}<option value="{{ k }}"{% if o.applies == k %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+    <div><label for="s{{ o.id }}">Status</label><select id="s{{ o.id }}" name="status" class="st-{{ o.status }}">{% for k, v in STATUS.items() %}<option value="{{ k }}"{% if o.status == k %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+    <div><label for="w{{ o.id }}">Owner</label><select id="w{{ o.id }}" name="owner_id"><option value="">No owner</option>{% for p in people %}<option value="{{ p.id }}"{% if o.owner_id == p.id %} selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></div>
+    <div><label for="d{{ o.id }}">Due{% if o.due_on and o.due_on < today and o.status in ('open','in_progress') %} <span class="flag">overdue</span>{% endif %}</label><input type="date" id="d{{ o.id }}" name="due_on" value="{{ o.due_on or '' }}"></div>
+    <div class="full"><label for="e{{ o.id }}">Evidence (needed to mark compliant)</label><input type="text" id="e{{ o.id }}" name="evidence" value="{{ o.evidence or '' }}" maxlength="1000" placeholder="Policy name and clause, SOP, system screen, link"></div>
+    <div class="full row" style="gap:10px;align-items:center">
+      {% if o.recheck %}<label style="font-weight:400;display:flex;gap:6px;align-items:center;font-size:13.5px;color:var(--ink)"><input type="checkbox" name="clear_recheck" value="1"> Checked against the change</label>{% endif %}
+      <button class="btn small primary" type="submit">Save</button>
+    </div>
+  </form>
+  {% else %}
+  <div class="small">
+    <p><b class="st-{{ o.status }}">{{ STATUS[o.status] }}</b> · {{ APPLIES[o.applies] }}</p>
+    <p>Owner: {{ o.owner or '—' }}{% if o.due_on %} · due {{ o.due_on|nice }}{% endif %}</p>
+    {% if o.evidence %}<p>Evidence: {{ o.evidence }}</p>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% else %}
+<div class="note warn">No obligations match these filters.</div>
+{% endfor %}
+{% endblock %}

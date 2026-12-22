@@ -14,14 +14,12 @@
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="/">ReguRadar India<small>RBI instructions, as on a date</small></a>
+  <a class="brand" href="/">ReguRadar India<small>RBI compliance, as on any date</small></a>
   {% if user %}
-  <nav class="nav" aria-label="Main">
+  <nav class="nav util" aria-label="Account">
     {% set p = request.url.path %}
-    <a href="/search"{% if p.startswith('/search') or p.startswith('/ask') %} aria-current="page"{% endif %}>Search</a>
-    <a href="/changes"{% if p.startswith('/changes') %} aria-current="page"{% endif %}>Changes</a>
-    <a href="/library"{% if p.startswith('/library') or p.startswith('/doc') %} aria-current="page"{% endif %}>Library</a>
-    {% if user.role in ('analyst','admin') %}<a href="/review"{% if p.startswith('/review') %} aria-current="page"{% endif %}>Review</a>{% endif %}
+    {% if user.role in ('analyst','admin') %}<a href="/review"{% if p.startswith('/review') %} aria-current="page"{% endif %}>Review</a>
+    <a href="/audit"{% if p.startswith('/audit') %} aria-current="page"{% endif %}>Audit trail</a>{% endif %}
     {% if user.role == 'admin' %}<a href="/admin"{% if p.startswith('/admin') %} aria-current="page"{% endif %}>Admin</a>{% endif %}
     <a href="/account"{% if p.startswith('/account') %} aria-current="page"{% endif %}>{{ user.name }}</a>
     <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Sign out</button></form>
@@ -29,7 +27,21 @@
   {% else %}
   <nav class="nav"><a href="/login">Sign in</a></nav>
   {% endif %}
-</div></header>
+</div>
+{% if user %}
+<div class="wrap"><nav class="tabs" aria-label="Modules">
+  {% set p = request.url.path %}
+  <a href="/today"{% if p.startswith('/today') %} aria-current="page"{% endif %}>Today</a>
+  <a href="/briefing"{% if p.startswith('/briefing') %} aria-current="page"{% endif %}>Briefing</a>
+  <a href="/compliance"{% if p.startswith('/compliance') or p.startswith('/tasks') %} aria-current="page"{% endif %}>Compliance</a>
+  <a href="/gaps"{% if p.startswith('/gaps') %} aria-current="page"{% endif %}>Gap check</a>
+  <a href="/copilot"{% if p.startswith('/copilot') %} aria-current="page"{% endif %}>Copilot</a>
+  <a href="/search"{% if p.startswith('/search') or p.startswith('/ask') %} aria-current="page"{% endif %}>Search</a>
+  <a href="/drafts"{% if p.startswith('/drafts') %} aria-current="page"{% endif %}>Drafts</a>
+  <a href="/library"{% if p.startswith('/library') or p.startswith('/doc') or p.startswith('/changes') %} aria-current="page"{% endif %}>Library</a>
+</nav></div>
+{% endif %}
+</header>
 {% block hero %}{% endblock %}
 <main><div class="wrap">{% block main %}{% endblock %}</div></main>
 <footer class="foot"><div class="wrap">ReguRadar India by Raveendra Reddy V. Answers come only from the instructions in this library and are not legal advice. Check the cited paragraph before you rely on it.</div></footer>

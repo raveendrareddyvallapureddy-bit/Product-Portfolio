@@ -1,0 +1,15 @@
+{% if d.kind == 'checklist' %}
+  {% for g in d.body.groups %}
+  <h2>{{ g.title }}</h2>
+  <table class="tbl" style="margin-top:8px" border="1" cellpadding="4" cellspacing="0">
+    <thead><tr><th>Para</th><th>Obligation</th><th>Type</th><th>Status</th><th>Owner</th><th>Due</th><th>Evidence</th></tr></thead>
+    <tbody>{% for i in g.rows %}<tr><td>{{ i.label }}</td><td>{{ i.text }}</td><td>{{ OK[i.kind] }}</td><td>{{ STATUS[i.status] }}</td><td>{{ i.owner or '' }}</td><td>{{ i.due_on or '' }}</td><td>{{ i.evidence or '' }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endfor %}
+{% else %}
+  {% for s in d.body.sections %}
+  <h2>{{ s.heading }}</h2>
+  {% for st in s.sentences %}<p>{{ st.text }} {% for c in st.cites %}<span class="cite">para {{ c.label or '¶' }}</span>{% endfor %}</p>{% endfor %}
+  {% endfor %}
+  {% if d.body.dropped %}<p class="small muted">{{ d.body.dropped }} sentence{{ '' if d.body.dropped == 1 else 's' }} without a valid citation {{ 'was' if d.body.dropped == 1 else 'were' }} left out.</p>{% endif %}
+{% endif %}

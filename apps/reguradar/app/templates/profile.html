@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Briefing profile | ReguRadar India{% endblock %}
+{% block main %}
+<h1>Briefing profile</h1>
+<p class="lede">The briefing rates each RBI item against this profile. Change it and every item is rated again.</p>
+{% if msg %}<div class="note" role="status">{{ msg }}</div>{% endif %}
+<form method="post" action="/briefing/profile" class="card" style="max-width:760px">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="field"><label for="entity">We are a</label>
+    <select id="entity" name="entity">{% for e in ENTITIES %}<option{% if e == prof.entity %} selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
+  <fieldset class="field" style="border:0;padding:0;margin:0 0 14px"><legend style="font-weight:600;margin-bottom:6px">Products we lend in</legend>
+    {% for p in PRODUCTS %}<label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" name="products" value="{{ p }}"{% if p in prof.products %} checked{% endif %}> {{ p }}</label>{% endfor %}
+  </fieldset>
+  <div class="field"><label for="watch">Words to watch for, one per line</label>
+    <textarea id="watch" name="watch" rows="8">{{ prof.watch|join('\n') }}</textarea>
+    <p class="small muted" style="margin-top:4px">An item that mentions any of these is marked relevant, and says which word matched.</p></div>
+  <button class="btn primary" type="submit">Save profile</button> <a class="btn" href="/briefing">Back to the briefing</a>
+</form>
+{% endblock %}

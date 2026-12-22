@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Compliance | ReguRadar India{% endblock %}
+{% block main %}
+<h1>Compliance</h1>
+<p class="lede">Every obligation in your RBI instructions, who owns it and where it stands. An item counts as compliant only when someone records the evidence.</p>
+{% if msg %}<div class="note" role="status">{{ msg }}</div>{% endif %}
+{% if request.query_params.get('err') %}<div class="note err" role="alert">{{ request.query_params.get('err') }}</div>{% endif %}
+
+<section class="kpis" aria-label="Overall">
+  <div class="kpi"><b>{{ st.pct }}%</b><span>compliant ({{ st.compliant }} of {{ st.applicable }} applicable)</span><div class="bar" style="margin-top:8px"><i style="width:{{ st.pct }}%"></i></div></div>
+  <div class="kpi"><a href="/compliance/register?status=in_progress"><b>{{ st.in_progress }}</b><span>in progress</span></a></div>
+  <div class="kpi"><a href="/compliance/register?status=open"><b>{{ st.open }}</b><span>open</span></a></div>
+  <div class="kpi{% if st.overdue %} alert{% endif %}"><a href="/compliance/register?status=overdue"><b>{{ st.overdue }}</b><span>overdue</span></a></div>
+  <div class="kpi{% if st.recheck %} alert{% endif %}"><a href="/compliance/register?recheck=1"><b>{{ st.recheck }}</b><span>need re-check after an RBI change</span></a></div>
+  <div class="kpi"><a href="/compliance/register?owner=none"><b>{{ st.unowned }}</b><span>without an owner</span></a></div>
+</section>
+
+<h2>By instruction</h2>
+{% if rows %}
+<div class="scroll"><table class="tbl" style="margin-top:8px">
+  <thead><tr><th>Instruction</th><th>Today</th><th>Obligations</th><th style="min-width:9em">Compliant</th><th>Open</th><th>Re-check</th><th>Next due</th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td><a href="/compliance/register?doc={{ r.d.id }}">{{ r.d.title }}</a></td>
+    <td><span class="pill {{ r.status.state }}">{{ r.status.label }}</span></td>
+    <td>{{ r.st.applicable }}</td>
+    <td>{{ r.st.pct }}%<div class="bar" style="margin-top:4px"><i style="width:{{ r.st.pct }}%"></i></div></td>
+    <td>{{ r.st.open }}</td>
+    <td>{% if r.st.recheck %}<a class="flag" href="/compliance/register?doc={{ r.d.id }}&recheck=1">{{ r.st.recheck }}</a>{% else %}—{% endif %}</td>
+    <td>{{ r.st.next_due|nice }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+<p class="small" style="margin-top:10px"><a href="/compliance/register">Open the full register</a> · <a href="/compliance/register.csv">Download it as CSV</a> · <a href="/changes">What changed between two dates</a></p>
+{% else %}
+<div class="note warn">No obligations yet. They are read from each instruction in the <a href="/library">Library</a> as it's added.</div>
+{% endif %}
+
+<div class="cols" style="margin-top:30px">
+  <section>
+    <h2>Overdue</h2>
+    {% if overdue %}<ul class="list">{% for o in overdue %}<li><a href="/compliance/register?doc={{ o.document_id }}#o{{ o.id }}"><b>Para {{ o.label }}</b></a> <span class="small muted">{{ o.doc_title[:60] }}</span> · <span class="flag">due {{ o.due_on|nice }}</span> · {{ o.owner or 'no owner' }}<br><span class="small">{{ o.text[:170] }}…</span></li>{% endfor %}</ul>
+    {% else %}<p class="muted" style="margin-top:8px">Nothing overdue.</p>{% endif %}
+    <h2 style="margin-top:26px">Changed by RBI: re-check</h2>
+    {% if recheck %}<ul class="list">{% for o in recheck %}<li><a href="/compliance/register?doc={{ o.document_id }}#o{{ o.id }}"><b>Para {{ o.label }}</b></a> <span class="small muted">{{ o.doc_title[:60] }}</span><br><span class="small flag">{{ o.recheck }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="muted" style="margin-top:8px">No obligation is waiting on a change. When a reviewer approves a repeal or amendment, the affected obligations show up here.</p>{% endif %}
+  </section>
+  <section>
+    <h2>Tasks</h2>
+    {% if tasks %}<ul class="list">{% for t in tasks %}<li>{{ t.title }}<br><span class="small muted">{{ t.owner or 'No owner' }}{% if t.due_on %} · <span{% if t.due_on < today %} class="flag"{% endif %}>due {{ t.due_on|nice }}</span>{% endif %}</span>
+      {% if user.role in ('analyst','admin') %}<form method="post" action="/tasks/{{ t.id }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small" name="action" value="done" style="margin-left:6px">Done</button></form>{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p class="muted" style="margin-top:8px">No open tasks.</p>{% endif %}
+    {% if user.role in ('analyst','admin') %}
+    <form method="post" action="/tasks" class="card soft" style="margin-top:14px">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="row"><div style="flex:2 1 220px"><label for="tt">New task</label><input type="text" id="tt" name="title" maxlength="300" placeholder="For example: update the KFS template"></div>
+      <div style="flex:1 1 140px"><label for="td">Due</label><input type="date" id="td" name="due_on"></div>
+      <button class="btn" type="submit">Add</button></div>
+    </form>{% endif %}
+  </section>
+</div>
+{% endblock %}

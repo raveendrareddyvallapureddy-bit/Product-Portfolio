@@ -38,7 +38,14 @@ def parse(raw: str) -> tuple[list[dict], str]:
     return (sents if isinstance(sents, list) else []), (gaps if isinstance(gaps, str) else "")
 
 
-def answer(con: sqlite3.Connection, llm, question: str, on: str, k: int = 10) -> dict:
+STYLE = {
+    "product": "Write for a product, policy or credit team: say plainly what the lender must do or must not do.",
+    "auditor": "Write for an auditor: state each requirement precisely, staying close to the instruction's own words.",
+}
+ABSTAIN = "No verified regulatory rule found in the RBI instructions in force on {on} for this question."
+
+
+def answer(con: sqlite3.Connection, llm, question: str, on: str, k: int = 10, style: str | None = None) -> dict:
     clean, removed = redact(question)
     hits = search.search(con, clean, on, limit=k)
     hits = [h for h in hits if not h["waits_until"]]
@@ -49,7 +56,8 @@ def answer(con: sqlite3.Connection, llm, question: str, on: str, k: int = 10) ->
     for i, h in enumerate(hits, 1):
         text, _ = search.paragraph_text(con, h["pid"])
         passages.append({**h, "ref": f"P{i}", "text": text[:2500]})
-    raw = llm.complete(SYSTEM, build_prompt(clean, on, passages), max_tokens=1200)
+    system = SYSTEM + ("\n" + STYLE[style] if style in STYLE else "")
+    raw = llm.complete(system, build_prompt(clean, on, passages), max_tokens=1200)
     sents, gaps = parse(raw)
     valid = {p["ref"] for p in passages}
     kept, dropped = [], 0

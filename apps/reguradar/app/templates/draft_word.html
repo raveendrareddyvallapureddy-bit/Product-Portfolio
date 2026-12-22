@@ -1,0 +1,6 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>{{ d.title }}</title>
+<style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:18pt}h2{font-size:14pt;margin-top:18pt}td,th{font-size:10pt;vertical-align:top}.cite{color:#2F5FB3;font-size:9pt}.small{font-size:9pt;color:#555}</style></head>
+<body><h1>{{ d.title }}</h1>
+<p class="small">{{ KINDS[d.kind] }} made by ReguRadar India on {{ d.created_at[:10] }}.{% if d.kind != 'checklist' %} A draft for review: check each point against the cited paragraph of the RBI instruction.{% endif %}</p>
+{% include "_draft_body.html" %}
+</body></html>

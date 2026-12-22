@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Audit trail | ReguRadar India{% endblock %}
+{% block main %}
+<h1>Audit trail</h1>
+<p class="lede">Every sign-in, approval, status change and draft, in order. Each entry is chained to the one before it, so a changed or deleted entry shows up when the chain is checked.</p>
+{% if v %}
+  {% if v.ok %}<div class="note" role="status"><b>The chain is intact.</b> {{ v.checked }} entries checked{% if v.unsealed %}, {{ v.unsealed }} newer ones not sealed yet (they are sealed within a minute){% endif %}.</div>
+  {% else %}<div class="note err" role="alert"><b>The chain is broken at entry {{ v.broken_at }}.</b> That entry, or one before it, was changed or removed after it was recorded. {{ v.checked }} entries before it check out.</div>{% endif %}
+{% endif %}
+<form method="get" action="/audit" class="row" style="margin:10px 0 16px">
+  <div style="flex:1 1 200px"><label for="aa">Action</label><select id="aa" name="action"><option value="">All</option>{% for a in actions %}<option{% if a == action %} selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+  <div style="flex:1 1 200px"><label for="aw">Person</label><select id="aw" name="who"><option value="">Everyone</option>{% for p in people %}<option value="{{ p.id }}"{% if who == p.id|string %} selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></div>
+  <button class="btn" type="submit">Filter</button>
+  <a class="btn" href="/audit?verify=1">Check the chain</a>
+  <a class="btn" href="/audit.csv">Download CSV</a>
+</form>
+<div class="scroll"><table class="tbl">
+  <thead><tr><th>#</th><th>Time (UTC)</th><th>Who</th><th>Action</th><th>Detail</th><th>Hash</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td>{{ r.id }}</td><td class="small nowrap">{{ r.at[:16]|replace('T', ' ') }}</td><td class="small">{{ r.who or 'System' }}</td><td class="small"><b>{{ r.action }}</b></td><td class="small" style="overflow-wrap:anywhere">{{ r.detail or '' }}</td><td class="hash">{{ (r.hash or 'sealing…')[:12] }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

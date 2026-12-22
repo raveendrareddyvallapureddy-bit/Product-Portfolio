@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Today | ReguRadar India{% endblock %}
+{% block main %}
+<h1>Today</h1>
+<p class="lede">{{ today|nice }}. What needs attention to stay compliant with the RBI instructions in your library.</p>
+
+{% if n_docs == 0 %}
+<div class="note warn">The library is empty, so there's nothing to track yet. {% if user.role == 'admin' %}<a href="/search">Load the starter set</a> or add instructions on the <a href="/library">Library</a> page.{% else %}The administrator is adding instructions.{% endif %}</div>
+{% else %}
+<section class="kpis" aria-label="Compliance at a glance">
+  <div class="kpi"><a href="/compliance"><b>{{ st.pct }}%</b><span>of {{ st.applicable }} applicable obligations marked compliant</span></a>
+    <div class="bar" style="margin-top:8px"><i style="width:{{ st.pct }}%"></i></div></div>
+  <div class="kpi{% if st.overdue %} alert{% endif %}"><a href="/compliance/register?status=overdue"><b>{{ st.overdue }}</b><span>overdue</span></a></div>
+  <div class="kpi"><a href="/compliance/register?status=open"><b>{{ due_soon }}</b><span>due in the next 30 days</span></a></div>
+  <div class="kpi{% if recheck %} alert{% endif %}"><a href="/compliance/register?recheck=1"><b>{{ recheck }}</b><span>need a fresh look after an RBI change</span></a></div>
+  <div class="kpi"><a href="/compliance/register?owner=none"><b>{{ st.unowned }}</b><span>open obligations with no owner</span></a></div>
+</section>
+{% endif %}
+
+<div class="cols">
+  <section aria-labelledby="h-alerts">
+    <h2 id="h-alerts">From RBI</h2>
+    {% if alerts %}
+    <ul class="list">{% for a in alerts %}<li>
+      <span class="sev {{ a.severity }}">{{ SEV[a.severity] }}</span> <span class="small muted">{{ (a.published or a.fetched_at)[:10]|nice }}</span><br>
+      <a href="{{ a.link }}" rel="noopener" target="_blank">{{ a.title }}</a>
+      <div class="small muted">{{ a.why }}</div>
+    </li>{% endfor %}</ul>
+    <p class="small" style="margin-top:10px"><a href="/briefing">Open the briefing</a></p>
+    {% else %}
+    <p class="muted" style="margin-top:10px">No new critical or high items. <a href="/briefing">See the briefing</a>.</p>
+    {% endif %}
+
+    <h2 style="margin-top:30px">Coming into force</h2>
+    {% if upcoming %}
+    <ul class="list">{% for x in upcoming %}<li><b>{{ x[0]|nice }}</b> &nbsp;<a href="/doc/{{ x[2] }}">{{ x[3] }}</a>{% if x[1] %}, para {{ x[1] }}{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p class="muted" style="margin-top:10px">Nothing approved starts later than today.{% if n_review and user.role in ('analyst','admin') %} {{ n_review }} proposed date{{ '' if n_review == 1 else 's' }} wait on the <a href="/review">Review</a> page.{% endif %}</p>{% endif %}
+  </section>
+
+  <section aria-labelledby="h-mine">
+    <h2 id="h-mine">Your obligations</h2>
+    {% if mine %}
+    <ul class="list">{% for o in mine %}<li>
+      <a class="ob-lab" href="/compliance/register?doc={{ o.document_id }}#o{{ o.id }}"><b>Para {{ o.label }}</b></a>
+      <span class="small muted">{{ o.doc_title[:70] }}</span>{% if o.due_on %} · <span class="small{% if o.due_on < today %} flag{% endif %}">due {{ o.due_on|nice }}</span>{% endif %}<br>
+      <span class="small">{{ o.text[:200] }}{% if o.text|length > 200 %}…{% endif %}</span>
+    </li>{% endfor %}</ul>
+    {% else %}<p class="muted" style="margin-top:10px">Nothing assigned to you. Owners are set on the <a href="/compliance/register">register</a>.</p>{% endif %}
+
+    <h2 style="margin-top:30px">Open tasks</h2>
+    {% if tasks %}
+    <ul class="list">{% for t in tasks %}<li>
+      {{ t.title }}{% if t.due_on %} <span class="small{% if t.due_on < today %} flag{% endif %}">· due {{ t.due_on|nice }}</span>{% endif %}
+      {% if user.role in ('analyst','admin') %}<form method="post" action="/tasks/{{ t.id }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="ret" value="/today"><button class="btn small" name="action" value="done" style="margin-left:8px">Done</button></form>{% endif %}
+    </li>{% endfor %}</ul>
+    {% else %}<p class="muted" style="margin-top:10px">No open tasks.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Briefing | ReguRadar India{% endblock %}
+{% block main %}
+<h1>Daily briefing</h1>
+<p class="lede">What RBI published, rated against your profile ({{ prof.entity }}; {{ prof.products|join(', ') or 'no products chosen' }}). Each rating says why.
+  {% if user.role == 'admin' %}<a href="/briefing/profile">Change the profile</a>.{% endif %}</p>
+{% if msg %}<div class="note" role="status">{{ msg }}</div>{% endif %}
+{% if err %}<div class="note err" role="alert">{{ err }}</div>{% endif %}
+
+<div class="row" style="justify-content:space-between;align-items:center">
+  <nav class="filters" aria-label="Show">
+    {% for k, lab in [('relevant','Relevant to us'),('important','Critical and high'),('all','Everything'),('dismissed','Dismissed')] %}
+    <a href="/briefing?show={{ k }}"{% if show == k %} aria-current="true"{% endif %}>{{ lab }} ({{ counts[k] }})</a>{% endfor %}
+  </nav>
+  {% if user.role in ('analyst','admin') %}
+  <form method="post" action="/briefing/check"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small" {% if not allow_fetch %}disabled{% endif %}>Check RBI now</button></form>
+  {% endif %}
+</div>
+<p class="small muted">{% for k, r in runs.items() %}{{ FEED[k] }}s: {% if r %}{{ 'read' if r.outcome == 'ok' else 'failed' }} {{ r.at[:16]|replace('T', ' ') }} UTC{% if r.outcome != 'ok' %} ({{ r.message }}){% endif %}{% else %}not read yet{% endif %}{{ '. ' if not loop.last else '.' }}{% endfor %}
+  ReguRadar checks every 4 hours while it runs.</p>
+
+{% if not days %}
+<div class="note warn" style="margin-top:16px">{% if show == 'relevant' and counts['all'] %}Nothing in the feed matches your profile right now. <a href="/briefing?show=all">See everything</a>.{% else %}No items yet. RBI's feeds are read a few seconds after the app starts and every 4 hours after that.{% endif %}</div>
+{% endif %}
+
+{% for day, items in days.items() %}
+<h2 class="daytitle">{{ day|nice }}</h2>
+{% for it in items %}
+<article class="item" id="i{{ it.id }}">
+  <span class="sev {{ it.severity }}">{{ SEV[it.severity] }}</span> <span class="tag">{{ FEED[it.feed] }}</span>
+  {% if it.status == 'added' %}<span class="tag">In the library</span>{% endif %}
+  <h3><a href="{{ it.link }}" rel="noopener" target="_blank">{{ it.title }}</a></h3>
+  <p class="why">Why: {{ it.why or '—' }}</p>
+  {% if it.leader %}
+  <div class="answer" style="margin:10px 0 0"><p class="small muted" style="margin-bottom:4px"><b>For leaders</b></p>
+    {% for s in it.leader.sentences %}<p style="font-size:15.5px">{{ s.text }}{% for c in s.cites %}<a class="cite" href="/doc/{{ it.document_id }}?p={{ c.pid }}#p{{ c.pid }}">{{ c.label or '¶' }}</a>{% endfor %}</p>{% endfor %}
+  </div>
+  {% elif it.summary %}<p class="small" style="margin-top:6px">{{ it.summary[:320] }}{% if it.summary|length > 320 %}…{% endif %}</p>{% endif %}
+  {% if user.role in ('analyst','admin') %}
+  <div class="acts">
+    {% if it.status == 'dismissed' %}
+      <form method="post" action="/briefing/{{ it.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="show" value="{{ show }}"><button class="btn small" name="action" value="restore">Restore</button></form>
+    {% else %}
+      {% if it.feed == 'notifications' and it.status != 'added' %}<form method="post" action="/briefing/{{ it.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="show" value="{{ show }}"><button class="btn small primary" name="action" value="add">Add to library and register</button></form>{% endif %}
+      {% if it.document_id %}<a class="btn small" href="/compliance/register?doc={{ it.document_id }}">Its obligations</a>
+        {% if not it.leader %}<form method="post" action="/briefing/{{ it.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="show" value="{{ show }}"><button class="btn small" name="action" value="summary" {% if not model_ready %}disabled title="Needs an Anthropic API key on the server"{% endif %}>Summary for leaders</button></form>{% endif %}{% endif %}
+      <form method="post" action="/briefing/{{ it.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="show" value="{{ show }}"><button class="btn small" name="action" value="task">Assess (task, 7 days)</button></form>
+      <form method="post" action="/briefing/{{ it.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="show" value="{{ show }}"><button class="btn small" name="action" value="dismiss">Dismiss</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+</article>
+{% endfor %}
+{% endfor %}
+{% endblock %}
